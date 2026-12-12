@@ -111,6 +111,6 @@ export class FilesScreen {
       if (this.trail.length) { this.path = this.trail.pop(); this.names.pop(); this.load(); return true; }
       return false;
     }
-    return this.list.handleKey(a.a);
+    return this.list.handleKey(a.a, a.held);
   }
 }

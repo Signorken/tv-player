@@ -125,16 +125,18 @@ export class VList {
   // da chiamare quando il contenitore diventa visibile
   relayout() { this._pending = false; this.render(); }
 
-  handleKey(a) {
+  handleKey(a, held) {
     const cols = this.cols, n = this.items.length;
+    // tasto tenuto premuto a lungo su liste lunghe: passi più ampi (dopo 1,2 s ×2, dopo 2,5 s ×4)
+    const k = held > 2500 && n > 200 ? 4 : held > 1200 && n > 60 ? 2 : 1;
     if (a === 'down') {
-      if (this.sel + cols < n) { this.select(this.sel + cols); return true; }
+      if (this.sel + cols < n) { this.select(Math.min(n - 1 - (n - 1 - this.sel) % cols, this.sel + cols * k)); return true; }
       if (cols > 1 && Math.floor(this.sel / cols) < Math.floor((n - 1) / cols)) { this.select(n - 1); return true; }
       if (this.o.onEdge) return !!this.o.onEdge('down');
       return true;
     }
     if (a === 'up') {
-      if (this.sel - cols >= 0) { this.select(this.sel - cols); return true; }
+      if (this.sel - cols >= 0) { this.select(Math.max(this.sel % cols, this.sel - cols * k)); return true; }
       if (this.o.onEdge) return !!this.o.onEdge('up');
       return true;
     }
