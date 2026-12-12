@@ -74,6 +74,7 @@ jobs:
             release/*.rpm
             release/latest*.yml
           if-no-files-found: error
+          retention-days: 1
 
   # Pacchetti per le TV: Android TV/Google TV/Fire OS (.apk), LG webOS (.ipk), Samsung Tizen (.wgt), Hisense VIDAA (.zip)
   tv:
@@ -128,6 +129,7 @@ jobs:
           name: tv-packages
           path: out/*
           if-no-files-found: error
+          retention-days: 1
       - name: Allega alla Release
         if: env.VER != '0.0.0'
         run: gh release upload "v$VER" out/* --clobber
