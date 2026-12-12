@@ -173,7 +173,7 @@ export class SourcesScreen {
   refresh() { this.load(); }
   onKey(a) {
     if (this.bar) { if (a.a === 'down') { this.bar = false; this.list.setActive(true); this.hd.buttons[0].classList.remove('focused'); return true; } if (a.a === 'ok') { nav.activate(); return true; } return a.a !== 'back'; }
-    return this.list.handleKey(a.a);
+    return this.list.handleKey(a.a, a.held);
   }
   async menu(s) {
     const media = !isFileType(s.type);

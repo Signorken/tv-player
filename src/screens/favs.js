@@ -38,5 +38,5 @@ export class FavsScreen {
   }
   onRailEnter() { this.list.setActive(false); }
   onRailExit() { this.list.setActive(true); }
-  onKey(a) { if (a.a === 'red') { const f = this.list.current(); if (f) { store.toggleFav(f.key, {}); this.load(); } return true; } return this.list.handleKey(a.a); }
+  onKey(a) { if (a.a === 'red') { const f = this.list.current(); if (f) { store.toggleFav(f.key, {}); this.load(); } return true; } return this.list.handleKey(a.a, a.held); }
 }

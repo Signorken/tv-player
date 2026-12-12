@@ -271,7 +271,7 @@ export class VodScreen {
       if (k === 'yellow') { this.hd.buttons[1].click(); return true; }
       if (k === 'red') { this.toggleFav(this.grid.current()); return true; }
       const vl = this.zone === 'cats' ? this.cats : this.grid;
-      if (vl.handleKey(k)) return true;
+      if (vl.handleKey(k, a.held)) return true;
     }
     if (k === 'back' && this.query) { this.query = ''; this.pickCat(this.catList.find(c => c.id === this.catId) || this.catList[this.defaultIndex()]); return true; }
     return false;

@@ -159,7 +159,7 @@ export class LiveScreen {
       if (k === 'green') { this.search(); return true; }
       if (k === 'yellow') { this.switchSource(); return true; }
       const vl = this.zone === 'cats' ? this.cats : this.chs;
-      if (vl.handleKey(k)) return true;
+      if (vl.handleKey(k, a.held)) return true;
     }
     if (k === 'back' && this.zone === 'cats') { this.setZone('chs'); return true; }
     if (k === 'back') { if (this.query) { this.query = ''; this.catId = '__all'; this.rebuildCats(); return true; } }

@@ -33,7 +33,7 @@ function isTyping(t) {
 
 // handler(action, event). OK viene emesso al rilascio; tenendolo premuto >600ms emette 'menu'.
 const REP = { up: 1, down: 1, left: 1, right: 1, chup: 1, chdown: 1, pgup: 1, pgdown: 1 };
-let repBusy = false;
+let repBusy = false, holdKey = null, holdT = 0;
 export function installKeys(handler) {
   // Android: l'APK segnala Indietro tenuto premuto con un evento (la pagina non vede la durata del tasto)
   window.addEventListener('maxenta-longback', () => handler({ a: 'longback' }));
@@ -69,6 +69,8 @@ export function installKeys(handler) {
     // tasto tenuto premuto: al massimo un passo per fotogramma (le ripetizioni in eccesso si scartano,
     // così sui dispositivi lenti la lista non accumula ritardo e si ferma quando lasci il tasto)
     if (e.repeat && REP[act.a]) { if (repBusy) return; repBusy = true; requestAnimationFrame(() => { repBusy = false; }); }
+    // da quanto tempo è tenuto premuto (per accelerare lo scorrimento delle liste lunghe)
+    if (REP[act.a]) { if (!e.repeat || holdKey !== act.a) { holdKey = act.a; holdT = Date.now(); } act.held = Date.now() - holdT; }
     handler(act, e);
   }, true);
   window.addEventListener('keyup', function (e) {

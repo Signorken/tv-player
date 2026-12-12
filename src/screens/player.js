@@ -486,7 +486,7 @@ export class PlayerScreen {
         const k = a.a;
         if (k === 'back' || (side === 'left' && k === 'right') || (side === 'right' && k === 'left')) { if (d.back) d.back(); else this.closeDrawer(); return true; }
         if (k === 'left' || k === 'right') return true;
-        list.handleKey(k); return true;
+        list.handleKey(k, a.held); return true;
       } };
     list.setItems(items);
     list.sel = Math.max(0, opt.sel || 0);

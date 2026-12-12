@@ -137,6 +137,25 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   ok('…aperto dalla Home, il player conosce tutti gli episodi della serie', await wait(() => { const c = window.__app.router.current; return c.isPlayer && c.o.list.length === 5 && c.i === 1; }, 15000));
   ok('…e l\'informazione "DOPO" del player non è più disegnata come un riquadro', await p.evaluate(() => [...document.querySelectorAll('.pnext')].every(e => getComputedStyle(e).position !== 'absolute')));
   await p.evaluate(() => window.__app.router.current._exit()); await sleep(400);
+  // ---- 2.9: navigazione più precisa e liste più veloci tenendo premuto
+  await p.evaluate(() => { window.__app.router.home(); });
+  await sleep(500);
+  await p.evaluate(() => { const c = [...document.querySelectorAll('.home .listrow .ccard')]; window.__app.nav.focus(c[2]); });
+  const from = await p.evaluate(() => document.querySelector('.focused').textContent);
+  await key('ArrowDown'); await sleep(150); const below = await p.evaluate(() => document.querySelector('.focused').textContent);
+  await key('ArrowUp'); await sleep(150);
+  ok('Su dopo Giù torna esattamente all\'elemento di partenza', below !== from && await p.evaluate(f => document.querySelector('.focused').textContent === f, from), from + ' -> ' + below);
+  await p.evaluate(() => { const c = [...document.querySelectorAll('.home .favrow2 .ccard')]; window.__app.nav.focus(c[2]); });
+  const x0 = await p.evaluate(() => { const r = document.querySelector('.focused').getBoundingClientRect(); return r.left + r.width / 2; });
+  await key('ArrowUp'); await sleep(150);
+  ok('Su/Giù restano sulla stessa colonna anche fra righe con riquadri diversi', await p.evaluate(x => { const r = document.querySelector('.focused').getBoundingClientRect(); return x >= r.left - 20 && x <= r.right + 20; }, x0));
+  await p.evaluate(() => window.__app.router.current.openLive()); await wait(() => window.__app.router.current.all, 15000); await sleep(400);
+  const s0 = await p.evaluate(() => window.__app.router.current.chs.sel);
+  // tasto tenuto premuto: come i telecomandi, un keydown iniziale e poi ripetizioni ogni 50 ms
+  await p.evaluate(() => new Promise(res => { const ev = r => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 40, repeat: r, bubbles: true })); ev(false); const t0 = Date.now(); const iv = setInterval(() => { ev(true); if (Date.now() - t0 > 3200) { clearInterval(iv); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', keyCode: 40, bubbles: true })); res(); } }, 50); }));
+  await sleep(200);
+  const s1 = await p.evaluate(() => window.__app.router.current.chs.sel);
+  ok('Tenendo premuto Giù sulla lista dei canali lo scorrimento accelera', s1 - s0 > 40, (s1 - s0) + ' canali in 3,2 s');
   console.log('Errori JS: ' + errs.length, errs.slice(0, 4));
   const f = res.filter(x => !x).length; console.log('RISULTATO: ' + (res.length - f) + '/' + res.length);
   await b.close(); process.exit(f ? 1 : 0);
