@@ -40,6 +40,7 @@ export class GuideScreen {
     const H = this.grid.clientHeight || 400;
     this.rowH = Math.round(remPx() * 3.4);
     this.n = Math.max(3, Math.floor(H / this.rowH));
+    this._nlh = 0;
     if (this.rowEls && this.rowEls.length === this.n) return;
     this.grid.innerHTML = '';
     this.rowEls = [];
@@ -72,42 +73,53 @@ export class GuideScreen {
       });
     }
   }
+  // disegna la griglia: ogni riga si ricostruisce solo se cambiano canale, finestra oraria, dati o minuto;
+  // spostandosi fra i programmi cambiano solo le classi di selezione (molto più leggero sulla chiavetta)
   render() {
     if (!this.chs.length) { this.dT.textContent = tr('Nessun canale'); return; }
     if (this.row < this.top) this.top = this.row;
     if (this.row >= this.top + this.n) this.top = this.row - this.n + 1;
-    const t0 = this.t0, t1 = t0 + SPAN, now = Date.now();
-    // righello orari
-    this.ruler.innerHTML = '';
-    for (let t = t0; t < t1; t += STEP) this.ruler.appendChild(h('div', { class: 'gtick', style: 'left:' + ((t - t0) / SPAN * 100) + '%', text: fmtClock(t) }));
+    const t0 = this.t0, t1 = t0 + SPAN, now = Date.now(), minute = Math.floor(now / 60000);
+    if (this._rulerT0 !== t0) {
+      this._rulerT0 = t0; this.ruler.innerHTML = '';
+      for (let t = t0; t < t1; t += STEP) this.ruler.appendChild(h('div', { class: 'gtick', style: 'left:' + ((t - t0) / SPAN * 100) + '%', text: fmtClock(t) }));
+    }
     this.sel = null;
     for (let i = 0; i < this.n; i++) {
       const r = this.rowEls[i], ci = this.top + i, ch = this.chs[ci];
       r.style.visibility = ch ? '' : 'hidden';
-      r._track.innerHTML = '';
-      if (!ch) continue;
-      r._num.textContent = ch.num || ''; r._nm.textContent = ch.name; setImg(r._im, ch.logo);
-      r.classList.toggle('on', ci === this.row);
-      const ps = this.progs(ch).filter(p => p[1] > t0 && p[0] < t1);
-      if (ci === this.row) this.rowProgs = ps;
-      if (!ps.length) {
-        const b = h('div', { class: 'gprog empty', style: 'left:0;width:100%' }, h('span', { text: this.loading(ch) ? tr('Caricamento…') : tr('Guida programmi non disponibile') }));
-        if (ci === this.row) { b.classList.add('focused'); this.sel = null; }
-        r._track.appendChild(b);
+      if (!ch) { r._key = ''; r._fi = -1; r._track.innerHTML = ''; continue; }
+      const all = this.progs(ch), ld = this.loading(ch);
+      const key = ch.id + '|' + t0 + '|' + all.length + '|' + (all.length ? all[0][0] : 0) + '|' + ld + '|' + minute;
+      if (r._key !== key) {
+        r._key = key; r._track.innerHTML = ''; r._fi = -1;
+        r._num.textContent = ch.num || ''; r._nm.textContent = ch.name; setImg(r._im, ch.logo);
+        const ps = r._ps = all.filter(p => p[1] > t0 && p[0] < t1);
+        if (!ps.length) r._track.appendChild(h('div', { class: 'gprog empty', style: 'left:0;width:100%' }, h('span', { text: ld ? tr('Caricamento…') : tr('Guida programmi non disponibile') })));
+        ps.forEach(p => {
+          const a = Math.max(p[0], t0), z = Math.min(p[1], t1);
+          r._track.appendChild(h('div', { class: 'gprog' + (p[0] <= now && p[1] > now ? ' live' : '') + (p[1] <= now ? ' past' : ''), style: 'left:' + ((a - t0) / SPAN * 100) + '%;width:' + ((z - a) / SPAN * 100) + '%' }, h('span', { text: p[2] })));
+        });
       }
-      ps.forEach(p => {
-        const a = Math.max(p[0], t0), z = Math.min(p[1], t1);
-        const b = h('div', { class: 'gprog' + (p[0] <= now && p[1] > now ? ' live' : '') + (p[1] <= now ? ' past' : ''), style: 'left:' + ((a - t0) / SPAN * 100) + '%;width:' + ((z - a) / SPAN * 100) + '%' }, h('span', { text: p[2] }));
-        if (ci === this.row && p[0] <= this.ft && p[1] > this.ft) { b.classList.add('focused'); this.sel = p; }
-        r._track.appendChild(b);
-      });
-      if (ci === this.row && ps.length && !this.sel) { // nessun programma sull'orario a fuoco: il più vicino
-        let best = ps[0]; ps.forEach(p => { if (Math.abs(p[0] - this.ft) < Math.abs(best[0] - this.ft)) best = p; });
-        this.sel = best; this.ft = Math.max(best[0], t0) + 1;
-        r._track.children[ps.indexOf(best)].classList.add('focused');
+      const on = ci === this.row;
+      if (r.classList.contains('on') !== on) r.classList.toggle('on', on);
+      // selezione: solo nella riga attiva
+      const ps = r._ps || [];
+      let fi = -1;
+      if (on) {
+        this.rowProgs = ps;
+        if (ps.length) {
+          fi = ps.findIndex(p => p[0] <= this.ft && p[1] > this.ft);
+          if (fi < 0) { let best = 0; ps.forEach((p, k) => { if (Math.abs(p[0] - this.ft) < Math.abs(ps[best][0] - this.ft)) best = k; }); fi = best; this.ft = Math.max(ps[fi][0], t0) + 1; }
+          this.sel = ps[fi];
+        } else fi = 0;
       }
+      const kids = r._track.children;
+      if (r._fi !== fi) { if (r._fi >= 0 && kids[r._fi]) kids[r._fi].classList.remove('focused'); if (fi >= 0 && kids[fi]) kids[fi].classList.add('focused'); r._fi = fi; }
+      else if (fi >= 0 && kids[fi] && !kids[fi].classList.contains('focused')) kids[fi].classList.add('focused');
     }
-    if (now >= t0 && now < t1) { this.nowLine.style.left = ((now - t0) / SPAN * 100) + '%'; this.nowLine.style.height = (this.ruler.offsetHeight + this.grid.clientHeight) + 'px'; this.ruler.appendChild(this.nowLine); }
+    if (now >= t0 && now < t1) { this.nowLine.style.left = ((now - t0) / SPAN * 100) + '%'; if (!this._nlh) { this._nlh = 1; this.nowLine.style.height = (this.ruler.offsetHeight + this.grid.clientHeight) + 'px'; } if (this.nowLine.parentNode !== this.ruler) this.ruler.appendChild(this.nowLine); }
+    else if (this.nowLine.parentNode) this.nowLine.parentNode.removeChild(this.nowLine);
     // dettaglio del programma selezionato
     const ch = this.chs[this.row], p = this.sel;
     this.dT.textContent = p ? p[2] : ch.name;

@@ -1,4 +1,4 @@
-# Da fare (prossimo giro)
+# Da fare
 
-- Samsung: firma automatica del `.wgt` nella CI (servono i certificati Samsung del proprietario).
-- Catch-up / replay dei canali Xtream con archivio (`tv_archive`), da valutare se il provider lo offre.
+- Nessun lavoro in sospeso. Firma automatica del pacchetto Samsung: accantonata.
+- Prima di ogni release: `node test/audit.js` (tempi, memoria e precisione con catalogo grande e CPU rallentata).
