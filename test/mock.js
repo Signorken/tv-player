@@ -33,9 +33,19 @@ function m3u() {
 }
 
 // Xtream
+const BIG = {};
 function xtream(q) {
   const a = q.get('action');
   const cats = [{ category_id: '1', category_name: 'Italia' }, { category_id: '2', category_name: 'Sport' }, { category_id: '3', category_name: 'Bambini' }];
+  // utente "big": catalogo grande e realistico (per le prove di prestazioni): 8000 canali, 25000 film, 4000 serie, 20 categorie
+  if (q.get('username') === 'big' && a) {
+    const C = []; for (let i = 1; i <= 20; i++) C.push({ category_id: String(i), category_name: 'Categoria ' + i, parent_id: 0 });
+    const cat = q.get('category_id');
+    if (/_categories$/.test(a)) return C;
+    if (a === 'get_live_streams') { BIG.live = BIG.live || Array.from({ length: 8000 }, (_, k) => ({ num: k + 1, name: 'IT | Canale numero ' + (k + 1) + (k % 9 === 0 ? ' HD' : ''), stream_type: 'live', stream_id: 10000 + k, stream_icon: HOST + '/img/l' + (k % 3 + 1) + '.png', epg_channel_id: 'ch' + k + '.it', added: '1700000000', category_id: String(k % 20 + 1), custom_sid: '', tv_archive: k % 5 === 0 ? 1 : 0, direct_source: '', tv_archive_duration: 3 })); return cat ? BIG.live.filter(x => x.category_id === cat) : BIG.live; }
+    if (a === 'get_vod_streams') { BIG.vod = BIG.vod || Array.from({ length: 25000 }, (_, k) => ({ num: k + 1, name: 'Film ' + ['Alfa', 'Beta', 'Gamma', 'Delta', 'Omega'][k % 5] + ' ' + (k + 1) + ' (' + (1980 + k % 45) + ')', stream_type: 'movie', stream_id: 100000 + k, stream_icon: HOST + '/img/p' + (k % 4 + 1) + '.jpg', rating: String((k % 90) / 10), rating_5based: (k % 50) / 10, added: String(1600000000 + k * 600), category_id: String(k % 20 + 1), container_extension: 'mkv', custom_sid: '', direct_source: '' })); return cat ? BIG.vod.filter(x => x.category_id === cat) : BIG.vod; }
+    if (a === 'get_series') { BIG.ser = BIG.ser || Array.from({ length: 4000 }, (_, k) => ({ num: k + 1, name: 'Serie ' + (k + 1), series_id: 200000 + k, cover: HOST + '/img/p' + (k % 4 + 1) + '.jpg', plot: 'Trama della serie numero ' + (k + 1) + ': '.padEnd(400, 'testo di esempio '), cast: 'Attore Uno, Attrice Due, Attore Tre, Attrice Quattro', director: 'Regista', genre: 'Dramma', releaseDate: '2015-01-01', last_modified: '1700000000', rating: '7', rating_5based: 3.5, backdrop_path: [HOST + '/img/p1.jpg'], youtube_trailer: '', episode_run_time: '45', category_id: String(k % 20 + 1) })); return cat ? BIG.ser.filter(x => x.category_id === cat) : BIG.ser; }
+  }
   if (!a) return { user_info: { auth: 1, status: 'Active', exp_date: String(Math.floor(Date.now() / 1000) + 86400 * 90), max_connections: '2', active_cons: '0' }, server_info: { url: 'localhost' } };
   if (a === 'get_live_categories') return cats;
   if (a === 'get_live_streams') { const o = []; for (let i = 1; i <= 3000; i++) o.push({ num: i, name: 'Canale ' + i + (i % 7 === 0 ? ' Sport' : ''), stream_id: i, stream_icon: HOST + '/img/l' + (i % 3 + 1) + '.png', epg_channel_id: i === 1 ? 'rai1' : '', category_id: String(i % 3 + 1) }); return o; }

@@ -246,7 +246,7 @@ export class VodScreen {
     if (mine !== this._tok) return;
     this.raw = items;
     this.items = sortItems(items, store.settings().odSort);
-    this.grid.setItems(items);
+    this.grid.setItems(this.items); // l'ordine scelto vale anche cambiando categoria
     this.onItem(this.grid.current());
   }
 

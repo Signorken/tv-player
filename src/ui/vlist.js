@@ -9,6 +9,11 @@ export function relayoutAll() {
   for (let i = LISTS.length - 1; i >= 0; i--) { const l = LISTS[i]; if (!document.body.contains(l.el)) LISTS.splice(i, 1); else l.render(); }
 }
 
+// a ogni cambio di schermata: si dimenticano le liste delle schermate chiuse (altrimenti restano in memoria con tutti i loro nodi)
+export function pruneLists() {
+  for (let i = LISTS.length - 1; i >= 0; i--) if (LISTS[i].el.isConnected === false || !document.body.contains(LISTS[i].el)) { if (LISTS[i]._seen) LISTS.splice(i, 1); } else LISTS[i]._seen = 1;
+}
+
 export class VList {
   /**
    * opts: { cols=1, rowH (px o function(width)->px), build(): node, fill(node,item,index), onSelect(item,i), onChange(item,i), onEdge(dir), onMenu(item,i) }
