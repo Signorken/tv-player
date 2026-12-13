@@ -135,7 +135,7 @@ export class HomeScreen {
     this.fileRow = h('div', { class: 'contbox filerow' });
     this.usb = [];
     this.el = h('div', { class: 'screen home' },
-      h('div', { class: 'hbar' }, h('div', { class: 'brand' }, h('img', { class: 'blogo', src: 'icon.png', alt: '' }), h('span', { text: 'MAXENTA' })), h('div', { class: 'hbr' }, platform.isDesktop ? h('div', { class: 'btn small', 'data-f': 1, title: tr('Aggiungi sorgente (Ctrl+V per incollare un link)'), onclick: () => addSourceFlow() }, icon('plus'), h('span', { text: tr('Aggiungi') })) : null, this.srcBtn)),
+      h('div', { class: 'hbar' }, h('div', { class: 'brand' }, h('img', { class: 'blogo', src: 'logo-128.png', alt: '' }), h('span', { text: 'MAXENTA' })), h('div', { class: 'hbr' }, platform.isDesktop ? h('div', { class: 'btn small', 'data-f': 1, title: tr('Aggiungi sorgente (Ctrl+V per incollare un link)'), onclick: () => addSourceFlow() }, icon('plus'), h('span', { text: tr('Aggiungi') })) : null, this.srcBtn)),
       this.tiles, h('div', { class: 'hmain', 'data-scroll': 1 }, this.nowBox, this.listHd, this.listRow, this.favHd, this.favRow, this.hero, this.empty, this.contHd, this.cont, this.liveHd, this.liveRow, this.fileHd, this.fileRow),
       hints([['ok', tr('Apri')], ['menu', tr('Opzioni')], ['back', tr('Esci')]]));
   }

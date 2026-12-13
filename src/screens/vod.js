@@ -24,19 +24,33 @@ function mergeRecent(a, b) {
 
 // ordinamenti della griglia (valgono per tutte le categorie, ricordati tra un avvio e l'altro)
 export const SORTS = [['', tr('Più recenti')], ['az', tr('Titolo A-Z')], ['za', tr('Titolo Z-A')], ['rd', tr('Valutazione: migliori prima')], ['ra', tr('Valutazione: peggiori prima')]];
-const coll = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator('it', { sensitivity: 'base', numeric: true }) : null;
 const clean = n => String(n || '').replace(/^[^0-9A-Za-zÀ-ÿ]+/, '');
+// chiave di ordinamento calcolata una volta per titolo: minuscole, senza accenti, numeri allineati ("Film 9" prima di "Film 10")
+function sortKey(x) {
+  if (x._sk !== undefined) return x._sk; // calcolata una volta e ricordata sul titolo
+  let k = clean(x.name).toLowerCase();
+  if (k.normalize && /[^\x00-\x7f]/.test(k)) k = k.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/\d/.test(k)) k = k.replace(/\d+/g, d => ('00000000' + d).slice(-8));
+  try { Object.defineProperty(x, '_sk', { value: k, enumerable: false, configurable: true }); } catch (e) { /* */ }
+  return k;
+}
 export function sortItems(items, how) {
   if (!how || !items || items.length < 2) return items;
-  const a = items.slice();
+  // stessa lista e stesso ordine già calcolati: si riusa il risultato
+  if (items._sorted && items._sorted[how]) return items._sorted[how];
+  let a;
   if (how === 'az' || how === 'za') {
-    const cmp = coll ? (x, y) => coll.compare(clean(x.name), clean(y.name)) : (x, y) => clean(x.name).toLowerCase() < clean(y.name).toLowerCase() ? -1 : 1;
-    a.sort(how === 'az' ? cmp : (x, y) => cmp(y, x));
+    const w = items.map(x => ({ k: sortKey(x), x: x }));
+    w.sort((p, q) => p.k < q.k ? -1 : p.k > q.k ? 1 : 0);
+    if (how === 'za') w.reverse();
+    a = w.map(o => o.x);
   } else {
     // senza valutazione: sempre in fondo
-    const v = x => { const n = parseFloat(x.rating); return n > 0 ? n : null; };
-    a.sort((x, y) => { const p = v(x), q = v(y); if (p === null) return q === null ? 0 : 1; if (q === null) return -1; return how === 'rd' ? q - p : p - q; });
+    const w = items.map(x => { const n = parseFloat(x.rating); return { v: n > 0 ? n : null, x: x }; });
+    w.sort((p, q) => { if (p.v === null) return q.v === null ? 0 : 1; if (q.v === null) return -1; return how === 'rd' ? q.v - p.v : p.v - q.v; });
+    a = w.map(o => o.x);
   }
+  try { Object.defineProperty(items, '_sorted', { value: items._sorted || {}, enumerable: false, configurable: true }); items._sorted[how] = a; } catch (e) { /* */ }
   return a;
 }
 
@@ -246,7 +260,7 @@ export class VodScreen {
     if (mine !== this._tok) return;
     this.raw = items;
     this.items = sortItems(items, store.settings().odSort);
-    this.grid.setItems(items);
+    this.grid.setItems(this.items); // l'ordine scelto vale anche cambiando categoria
     this.onItem(this.grid.current());
   }
 

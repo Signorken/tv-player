@@ -156,6 +156,20 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   await sleep(200);
   const s1 = await p.evaluate(() => window.__app.router.current.chs.sel);
   ok('Tenendo premuto Giù sulla lista dei canali lo scorrimento accelera', s1 - s0 > 40, (s1 - s0) + ' canali in 3,2 s');
+  // ---- 2.10: niente nodi trattenuti, ordine della griglia anche cambiando categoria, voci informative
+  const dom = async () => { const cd = await p.target().createCDPSession(); await cd.send('HeapProfiler.collectGarbage'); const d = await cd.send('Memory.getDOMCounters'); await cd.detach(); return d.nodes; };
+  await p.evaluate(() => window.__app.router.home()); await sleep(300);
+  const n0 = await dom();
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => { window.__app.router.current.openLive(); }); await sleep(900); await p.evaluate(() => window.__app.router.home()); await sleep(300); }
+  const n1 = await dom();
+  ok('Aprire e chiudere TV in diretta non lascia nodi in memoria', n1 - n0 < 150, (n1 - n0) + ' nodi in più dopo 4 aperture');
+  await p.evaluate(() => { window.__app.store.settings().odSort = 'za'; window.__app.router.current.openVod('movie'); }); await wait(() => document.querySelectorAll('.cell').length > 2, 15000); await sleep(500);
+  ok('Ordine scelto applicato anche alla griglia visibile', await p.evaluate(() => { const v = window.__app.router.current, g = v.grid.items; return g === v.items && g.length > 2 && g[0].name.localeCompare(g[g.length - 1].name, 'it', { numeric: true }) > 0; }), await p.evaluate(() => { const v = window.__app.router.current, g = v.grid.items || []; return (g === v.items) + ' ' + g.length + ' ' + (g[0] || {}).name + ' / ' + (g[g.length - 1] || {}).name + ' cat=' + v.catId; }));
+  await p.evaluate(() => { window.__app.store.settings().odSort = ''; window.__app.router.home(); }); await sleep(200);
+  const e0 = errs.length;
+  await p.evaluate(() => { window.__app.router.push(new window.__app.SettingsScreen()); const s = window.__app.router.current; s.show(s.cats.findIndex(c => c.id === 'info')); [...s.panel.querySelectorAll('.srow')].forEach(r => r.click()); }); await sleep(300);
+  ok('OK sulle voci informative delle Impostazioni non dà errori', errs.length === e0, errs.slice(e0).join(' | '));
+  await p.evaluate(() => window.__app.router.home());
   console.log('Errori JS: ' + errs.length, errs.slice(0, 4));
   const f = res.filter(x => !x).length; console.log('RISULTATO: ' + (res.length - f) + '/' + res.length);
   await b.close(); process.exit(f ? 1 : 0);

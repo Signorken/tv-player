@@ -6,6 +6,7 @@ import { router } from '../core/router.js';
 import { icon } from './icons.js';
 import { Sel } from './sound.js';
 import { tr } from '../core/i18n.js';
+import { pruneLists } from './vlist.js';
 
 export const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'dev';
 
@@ -112,6 +113,6 @@ export function initShell() {
   const now = new Date();
   setTimeout(() => { tick(); setInterval(tick, 60000); }, (60 - now.getSeconds()) * 1000 + 50);
   applyShell();
-  router.onChange = () => Rail.sync();
+  router.onChange = () => { Rail.sync(); pruneLists(); };
   Rail.sync();
 }

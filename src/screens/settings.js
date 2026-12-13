@@ -310,7 +310,7 @@ export class SettingsScreen {
       if (it.button) {
         r = h('div', { class: 'srow static' }, h('span', { class: 'sl', text: it.label }), v, h('div', { class: 'btn small', 'data-f': 1, onclick: it.button.act }, icon('refresh'), h('span', { text: it.button.label })));
       } else {
-        r = h('div', { class: 'srow', 'data-f': 1, onclick: () => it.act() }, h('span', { class: 'sl', text: it.label }), v);
+        r = h('div', { class: 'srow' + (it.act ? '' : ' info'), 'data-f': 1, onclick: () => { if (it.act) it.act(); } }, h('span', { class: 'sl', text: it.label }), v);
       }
       r._v = v; r._it = it; this.panel.appendChild(r); this.rows.push(r);
     });
