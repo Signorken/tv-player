@@ -54,6 +54,8 @@ Gira su **Android TV · Google TV · Fire OS · Samsung Tizen · LG webOS · His
 | ![Player](docs/screenshots/06-player.jpg) **Player** con guida programmi | ![Canali](docs/screenshots/07-player-canali.jpg) **Sinistra** nel player: elenco canali |
 | ![Opzioni](docs/screenshots/08-player-opzioni.jpg) **Destra** nel player: opzioni | ![Finestrella](docs/screenshots/09-finestrella.jpg) **Finestrella** e tessera *In riproduzione* |
 | ![Aspetto B](docs/screenshots/10-home-aspetto-b.jpg) **Aspetto B**: pulsanti a icone, il selezionato mostra il nome | ![Impostazioni](docs/screenshots/11-impostazioni.jpg) **Impostazioni** a categorie |
+| ![Aspetto C](docs/screenshots/15-home-aspetto-c.jpg) **Aspetto C · Cinema**: menu a pillole accanto al nome, titolo da riprendere in primo piano con la copertina | ![Aspetto D](docs/screenshots/16-home-aspetto-d.jpg) **Aspetto D · Pannelli**: sezioni a grandi riquadri, righe in pannelli (ottimo col tema chiaro) |
+| ![Aspetto E](docs/screenshots/17-home-aspetto-e.jpg) **Aspetto E · Guida**: barra fissa con le etichette e voce *Guida TV*, in primo piano l'ultimo canale e i preferiti | |
 | ![Guida TV](docs/screenshots/12-guida-tv.jpg) **Guida TV** a griglia | ![Ricerca](docs/screenshots/13-ricerca.jpg) **Ricerca unica** su canali, film e serie |
 | ![Tema chiaro](docs/screenshots/14-tema-chiaro.jpg) **Tema chiaro** con i suoi sfondi | |
 
@@ -243,7 +245,7 @@ Compatibilità: il bundle è compilato per **Chromium 53+** (webOS 4, Tizen 4): 
 
 ## Cosa è verificato
 
-- **Prove automatiche** (`npm test`, oltre 120 controlli) in Chrome guidando l'app **solo con i tasti**, contro server finti: sorgenti M3U e Xtream (3.000 canali), guida, film, serie, ricerca, preferiti, La mia lista, ripresa, finestrella e sua chiusura, barra laterale, Aspetto B, tastiera, OK e Indietro lunghi, pannelli del player, NAS WebDAV, telefono come telecomando, dimensione automatica, lettore nativo (con un lettore finto), ordinamento On Demand, La mia lista in Home, lingua inglese.
+- **Prove automatiche** (`npm test`, oltre 150 controlli) in Chrome guidando l'app **solo con i tasti**, contro server finti: sorgenti M3U e Xtream (3.000 canali), guida, film, serie, ricerca, preferiti, La mia lista, ripresa, finestrella e sua chiusura, barra laterale, Aspetti B, C, D ed E, tastiera, OK e Indietro lunghi, pannelli del player, NAS WebDAV, telefono come telecomando, dimensione automatica, lettore nativo (con un lettore finto), ordinamento On Demand, La mia lista in Home, lingua inglese.
 - **App per computer** provata con Electron reale (`test/desktop*.js`): incolla link, cartelle, NAS, convertitore, tracce audio multiple.
 - **Guscio delle TV** (`test/shell-test.js`): aggiornamento, funzionamento senza rete, scarto di una versione difettosa.
 - **Provato dall'autore** su Samsung QN90C (Tizen), Thomson Streaming Stick 140 (Google TV), portatile Linux e Mac.

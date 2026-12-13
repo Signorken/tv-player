@@ -41,7 +41,7 @@ const EN = {
   'Ancora in attesa. Se la playlist è in uso su un altro dispositivo il provider può bloccare il flusso (Indietro per annullare)': 'Still waiting. If the playlist is in use on another device the provider may block the stream (Back to cancel)',
   'Annulla': 'Cancel', 'Anteprima video scorrendo i canali (usa più risorse)': 'Video preview while browsing channels (uses more resources)', 'Aperto da link/file': 'Opened from link/file',
   'Apri': 'Open', 'Apri / Riproduci': 'Open / Play', 'Apri pagina': 'Open page', 'Apri scheda': 'Open details', 'Aspetto': 'Appearance',
-  'Aspetto A: barra laterale (consigliato)': 'Layout A: side bar (recommended)', 'Aspetto B: pulsanti in alto': 'Layout B: buttons at the top',
+  'Aspetto A: barra laterale (consigliato)': 'Layout A: side bar (recommended)', 'Aspetto B: pulsanti in alto': 'Layout B: buttons at the top', 'Aspetto C: Cinema (titolo in primo piano, menu in alto)': 'Layout C: Cinema (featured title, menu at the top)', 'Aspetto D: Pannelli (sezioni a riquadri)': 'Layout D: Panels (sections as tiles)', 'Aspetto E: Guida (TV in diretta al centro)': 'Layout E: Guide (live TV first)', 'ULTIMO CANALE VISTO': 'LAST CHANNEL WATCHED',
   'Audio attivo': 'Audio on', 'Audio e sottotitoli': 'Audio and subtitles', 'Automatica (100%)': 'Automatic (100%)', 'Automatica (come nel file)': 'Automatic (as in the file)',
   'Automatiche (leggere sui dispositivi deboli)': 'Automatic (light on weak devices)', 'Automatico: solo se serve (consigliato)': 'Automatic: only when needed (recommended)',
   'Avanti di 10 s (→)': 'Forward 10 s (→)', 'Benvenuto! Inizia aggiungendo una sorgente.': 'Welcome! Start by adding a source.', 'Buffer di riproduzione': 'Playback buffer',

@@ -20,7 +20,7 @@ import { addNetworkFolderFlow, addSourceFlow, addFromClipboard, pickPlaylistFile
 import { DetailScreen } from './detail.js';
 import { SearchScreen } from './search.js';
 import { PlayerScreen, Mini } from './player.js';
-import { MENU } from '../ui/shell.js';
+import { MENU, skin } from '../ui/shell.js';
 import { TYPE_LABEL } from '../sources/index.js';
 import { tr } from '../core/i18n.js';
 
@@ -106,7 +106,7 @@ export class HomeScreen {
     this.srcBtn = h('div', { class: 'btn small', 'data-f': 1, onclick: () => chooseSource(false) }, icon('list'), h('span'));
     this.tiles = h('div', { class: 'tiles' });
     // Aspetto B: pulsanti a sola icona, il nome compare sul pulsante selezionato
-    this.tileEls = MENU.filter(m => m.id !== 'home').map(m => {
+    this.tileEls = MENU.filter(m => m.id !== 'home' && m.id !== 'guide').map(m => {
       const t = h('div', { class: 'tile', 'data-f': 1, onclick: () => m.go(this) }, icon(m.icon), h('div', { class: 't1', text: m.label }));
       this.tiles.appendChild(t); return t;
     });
@@ -119,19 +119,19 @@ export class HomeScreen {
     this.contX = xcard('', () => this.clearRow());
     this.nowBox = h('div', { class: 'nowbox' });
     this.hero = h('div', { class: 'hero' });
-    this.contHd = h('div', { class: 'conthd' }, this.contT, h('span', { class: 'contnote', text: tr('Solo film e serie') }));
+    this.contHd = h('div', { class: 'conthd hd-cont' }, this.contT, h('span', { class: 'contnote', text: tr('Solo film e serie') }));
     this.empty = h('div', { class: 'empty' });
     this.liveX = xcard('lcard', () => this.clearLive());
-    this.liveHd = h('div', { class: 'conthd' }, h('div', { class: 'contt', text: tr('Canali visti di recente') }));
+    this.liveHd = h('div', { class: 'conthd hd-live' }, h('div', { class: 'contt', text: tr('Canali visti di recente') }));
     this.liveRow = h('div', { class: 'contbox liverow' });
     // "La mia lista" di On Demand della sorgente scelta in alto
-    this.listHd = h('div', { class: 'conthd' }, h('div', { class: 'contt', text: tr('La mia lista') }), h('span', { class: 'contnote' }));
+    this.listHd = h('div', { class: 'conthd hd-list' }, h('div', { class: 'contt', text: tr('La mia lista') }), h('span', { class: 'contnote' }));
     this.listRow = h('div', { class: 'contbox listrow' });
     // canali TV preferiti della sorgente scelta (OK = guarda; nel player ▲▼ scorre solo tra i preferiti)
-    this.favHd = h('div', { class: 'conthd' }, h('div', { class: 'contt', text: tr('Canali preferiti') }));
+    this.favHd = h('div', { class: 'conthd hd-fav' }, h('div', { class: 'contt', text: tr('Canali preferiti') }));
     this.favRow = h('div', { class: 'contbox favrow2' });
     // archivi: NAS, cartelle, DLNA e chiavette USB collegate
-    this.fileHd = h('div', { class: 'conthd' }, h('div', { class: 'contt', text: tr('File di rete') }), h('span', { class: 'contnote', text: tr('NAS, cartelle e chiavette USB') }));
+    this.fileHd = h('div', { class: 'conthd hd-file' }, h('div', { class: 'contt', text: tr('File di rete') }), h('span', { class: 'contnote', text: tr('NAS, cartelle e chiavette USB') }));
     this.fileRow = h('div', { class: 'contbox filerow' });
     this.usb = [];
     this.el = h('div', { class: 'screen home' },
@@ -184,11 +184,11 @@ export class HomeScreen {
   same(name, sig) { if (this['_sig' + name] === sig) return true; this['_sig' + name] = sig; return false; }
   renderCont() {
     const rec = store.contItems(10), live0 = store.liveItems(8);
-    const sig = rec.map(r => { const p = store.getProgress(r.key); return r.key + ':' + (p ? Math.round(p.pos / 30) : '') + (r.upnext ? 'n' : ''); }).join() + '|' + live0.map(r => r.key).join() + '|' + store.settings().lang;
+    const sig = rec.map(r => { const p = store.getProgress(r.key); return r.key + ':' + (p ? Math.round(p.pos / 30) : '') + (r.upnext ? 'n' : ''); }).join() + '|' + live0.map(r => r.key).join() + '|' + store.settings().lang + skin();
     if (this.same('cont', sig)) return;
     this.cont.innerHTML = '';
     this.contHd.style.display = rec.length ? '' : 'none';
-    this.renderHero(rec[0]);
+    this.renderHero(rec[0], live0[0]);
     rec.forEach(r => {
       const p = store.getProgress(r.key);
       const im = img(); setImg(im, r.logo || r.poster);
@@ -374,11 +374,30 @@ export class HomeScreen {
     if (v === 'open') this.openListItem(r);
     else if (v === 'rm') { store.toggleList(store.favKey(r.src, r.kind, r.id), r); this.renderList(); nav.focus(this.firstFocus()); }
   }
-  renderHero(r) {
+  renderHero(r, lv) {
     this.hero.innerHTML = '';
+    const k = skin();
+    this.hero.className = 'hero';
+    // Aspetto E: in primo piano l'ultimo canale visto
+    if (k === 'E' && lv) {
+      this.hero.style.display = '';
+      this.hero.classList.add('hlive');
+      const lg = img(); setImg(lg, lv.logo);
+      this.hero.appendChild(h('div', { class: 'hlogo' }, lg));
+      this.hero.appendChild(h('div', { class: 'hg', text: tr('ULTIMO CANALE VISTO') }));
+      this.hero.appendChild(h('div', { class: 'hn', text: lv.name }));
+      this.hero.appendChild(h('div', { class: 'hs', text: tr('TV in diretta') }));
+      const bl = h('div', { class: 'btn primary', 'data-f': 1, onclick: () => playMeta(lv) }, icon('play'), h('span', { text: tr(' Guarda') }));
+      bl.onfocusnav = () => { this.hero.parentNode.scrollTop = 0; };
+      this.hero.appendChild(bl);
+      this.hero.appendChild(h('div', { class: 'btn', 'data-f': 1, onclick: () => this.openLive({ guide: true }) }, icon('clock'), h('span', { text: tr('Guida TV') })));
+      return;
+    }
     this.hero.style.display = r ? '' : 'none';
     if (!r) return;
     const p = store.getProgress(r.key);
+    // Aspetti C e D: la copertina accanto al titolo
+    if ((k === 'C' || k === 'D') && (r.poster || r.logo)) { const bg = img('hbgi'); setImg(bg, r.poster || r.logo); this.hero.appendChild(h('div', { class: 'hbg' }, bg)); this.hero.classList.add('hasbg'); }
     this.hero.appendChild(h('div', { class: 'hg', text: r.upnext ? tr('PROSSIMO EPISODIO') : tr('RIPRENDI DA DOVE ERI RIMASTO') }));
     this.hero.appendChild(h('div', { class: 'hn', text: r.name }));
     this.hero.appendChild(h('div', { class: 'hs', text: r.sub || '' }));
@@ -396,7 +415,7 @@ export class HomeScreen {
     if (!f || !document.body.contains(f)) nav.focus(this.firstFocus());
   }
 
-  async openLive() { const cfg = await needMedia(); if (!cfg) return; try { const s = await openSource(cfg); router.push(new LiveScreen(s)); } catch (e) { Modal.toast(tr('Errore: ') + e.message, 6000); } }
+  async openLive(opts) { const cfg = await needMedia(); if (!cfg) return; try { const s = await openSource(cfg); router.push(new LiveScreen(s, opts)); } catch (e) { Modal.toast(tr('Errore: ') + e.message, 6000); } }
   async openSport() { const cfg = await needMedia(); if (!cfg) return; try { const s = await openSource(cfg); router.push(new VodScreen(s, 'movie', { mix: 'sport' })); } catch (e) { Modal.toast(tr('Errore: ') + e.message, 6000); } }
   async openVod(mode, mix) { const cfg = await needMedia(); if (!cfg) return; try { const s = await openSource(cfg); router.push(new VodScreen(s, mode, { mix: mix })); } catch (e) { Modal.toast(tr('Errore: ') + e.message, 6000); } }
   playMeta(r) { return playMeta(r); }
@@ -407,6 +426,8 @@ export class HomeScreen {
   firstFocus() {
     if (!store.get().sources.length) return this.empty.querySelector('.btn');
     if (document.body.classList.contains('layA')) return this.hero.querySelector('[data-f]') || this.listRow.querySelector('[data-f]') || this.cont.querySelector('[data-f]') || this.liveRow.querySelector('[data-f]') || this.srcBtn;
+    // Aspetto C: si parte dal titolo in primo piano
+    if (skin() === 'C') return this.hero.querySelector('[data-f]') || this.listRow.querySelector('[data-f]') || this.cont.querySelector('[data-f]') || this.tLive;
     return this.tLive;
   }
   async openFiles() {

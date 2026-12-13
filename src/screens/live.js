@@ -91,6 +91,8 @@ export class LiveScreen {
       this.chs.render(); this.cats.render();
       this.onChannel(this.chs.current());
       if (this.opts.playId) { const idx = this.list.findIndex(c => c.id === this.opts.playId); if (idx >= 0) this.play(idx); }
+      // aperta dalla voce "Guida TV": si va subito alla guida (Indietro torna all'elenco dei canali)
+      else if (this.opts.guide && this.all.length) this.openGuide();
     } else {
       this.chs.relayout(); this.cats.relayout();
       this.setZone(this.zone === 'bar' ? 'chs' : this.zone);
