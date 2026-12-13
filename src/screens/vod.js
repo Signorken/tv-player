@@ -13,6 +13,7 @@ import * as Modal from '../ui/modal.js';
 import { showLoading, hideLoading } from '../core/session.js';
 import { DetailScreen } from './detail.js';
 import { tr } from '../core/i18n.js';
+import { skin } from '../ui/shell.js';
 
 // unisce due elenchi ordinandoli per data di aggiunta (se nota), altrimenti alternandoli
 function mergeRecent(a, b) {
@@ -60,7 +61,8 @@ export class VodScreen {
     this.opts = opts || {};
     // mix: 'all' = film e serie insieme (predefinito di On Demand), 'sport' = eventi sportivi di film e serie
     this.mix = this.opts.mix || (this.opts.sport ? 'sport' : '');
-    this.railId = 'ondemand';
+    // Aspetto E ha voci separate per Film e Serie nella barra
+    this.railId = skin() === 'E' ? (mode === 'series' ? 'series' : 'movie') : 'ondemand';
     this.src = src; this.mode = this.baseMode = mode; this.zone = 'grid'; this.query = '';
     this.title = this.mix === 'sport' ? tr('Sport on demand') : this.mix ? 'On Demand' : mode === 'movie' ? tr('Film') : tr('Serie TV');
     this.hd = header('On Demand', src.name, [
