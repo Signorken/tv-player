@@ -736,3 +736,112 @@ body.light .screen.player,body.light #hud,body.light #loading{color:#f8f2f6}
 body.light .wpc .wpn{color:#4e3556}
 body.light .wpc.focused .wpn{color:#fff}
 /* ==== FINE TEMA CHIARO ==== */
+/* ==== 2.11: ASPETTI C (Cinema), D (Pannelli), E (Guida) ====
+   C e D usano i pulsanti in alto (come B), E la barra laterale (come A). Forme e disposizione valgono con entrambi i temi;
+   i colori scuri sono limitati a :not(.light), quelli chiari stanno nelle regole body.light. Solo regole statiche: nessun costo in scorrimento. */
+.hero .hbg{display:none}
+.skC .home .hero,.skD .home .hero{position:relative}
+.skC .home .hero>*,.skD .home .hero>*{position:relative;z-index:1}
+
+/* --- C · Cinema: menu a pillole accanto al nome, titolo grande con la copertina a tutta altezza --- */
+body.skC:not(.light) #bg:after{background:linear-gradient(rgba(10,4,12,.72),rgba(10,4,12,.92))}
+.skC .home .tiles{position:absolute;left:17rem;top:1.6rem;margin:0;height:3.4rem;align-items:center;z-index:3}
+.skC .home .tile{min-width:0;max-width:none;height:3.2rem;padding:0 1.2rem;border-radius:1.6rem;margin-right:.5rem;background:transparent;border-width:.14rem}
+.skC .home .tile .ic{width:1.5rem;height:1.5rem}
+.skC .home .tile .t1{opacity:1;font-size:1.1rem;margin-left:.6rem}
+.skC .home .tile:nth-last-child(-n+2) .t1{display:none}
+.skC .home .tile:nth-last-child(-n+2){padding:0 .85rem}
+.skC .home .tile.focused{background:#f8f2f6;color:#0d0610;border-color:#f8f2f6;max-width:none}.skC .home .tile.focused .ic{color:#0d0610}
+body.skC.athome #gclock{left:auto;right:2.6rem;top:5.9rem;transform:none;font-size:1.25rem;color:#cdb8d6}
+.skC .home .hmain{margin:0 -2.4rem;padding:0 2.4rem}
+.skC .home .nowbox{order:0}.skC .home .hero{order:1}.skC .home .empty{order:2}.skC .home .hd-list,.skC .home .listrow{order:3}.skC .home .hd-cont,.skC .home .contbox:not(.liverow):not(.listrow):not(.favrow2):not(.filerow){order:4}
+.skC .home .hd-fav,.skC .home .favrow2{order:5}.skC .home .hd-live,.skC .home .liverow{order:6}.skC .home .hd-file,.skC .home .filerow{order:7}
+.skD .home .nowbox{order:0}.skD .home .hero{order:1}.skD .home .empty{order:2}.skD .home .hd-list,.skD .home .listrow{order:3}.skD .home .hd-cont,.skD .home .contbox:not(.liverow):not(.listrow):not(.favrow2):not(.filerow){order:4}
+.skD .home .hd-fav,.skD .home .favrow2{order:5}.skD .home .hd-live,.skD .home .liverow{order:6}.skD .home .hd-file,.skD .home .filerow{order:7}
+.skC .home .hero{max-width:none;min-height:20rem;margin-top:0;padding-top:4.2rem;display:block}
+.skC .home .hero.hasbg .hbg{display:block;position:absolute;z-index:0;right:-2.4rem;top:-5.6rem;bottom:0;width:60%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 30%,#000 60%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 30%,#000 60%)}
+.skC .hbg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.85;-webkit-mask-image:linear-gradient(transparent 0,#000 22%,#000 55%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 22%,#000 55%,transparent 100%)}
+.skC .home .hero .hn{font-size:4rem;max-width:46rem}
+.skC .home .hero .hs{font-size:1.3rem}
+.skC .home .hero .hbar2{width:22rem;height:.35rem}
+.skC .home .hero .btn.primary{padding:.9rem 2.2rem;font-size:1.25rem;border-radius:.8rem}
+.skC .home.haslist .hero{margin-top:0}
+.skC .cthumb{border-radius:.9rem}
+.skC .ccard{border-radius:1.1rem}
+.skC .row,.skC .srow,.skC .scat{border-radius:.8rem;border-left-color:transparent}
+.skC .live .pbox,.skC .vod .cpbox{border-radius:1rem;overflow:hidden}
+body.skC:not(.light) .btn{background:rgba(255,255,255,.09)}
+body.skC:not(.light) .btn.primary{background:#ff4fb8;color:#1f0615}
+body.skC:not(.light) .row.sel,body.skC:not(.light) .srow{background:rgba(255,255,255,.06)}
+body.skC .btn.focused,body.skC .ccard.focused,body.skC .row.focused,body.skC .srow.focused,body.skC .scat.focused{box-shadow:0 0 0 .18rem #fff}
+body.light.skC .home .tile.focused{background:#2a0f2e;color:#fff;border-color:#2a0f2e}body.light.skC .home .tile.focused .ic{color:#fff}
+body.light.skC.athome #gclock{color:#5e4466}
+
+/* --- D · Pannelli: sezioni come grandi riquadri, righe dentro pannelli arrotondati --- */
+.skD .home .tiles{margin-top:1rem}
+.skD .home .tile{flex:1;min-width:0;max-width:none;height:8rem;margin-right:1rem;padding:1.1rem 1.3rem;border-radius:1.4rem;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.skD .home .tile:last-child{margin-right:0}
+.skD .home .tile .ic{width:2.2rem;height:2.2rem}
+.skD .home .tile .t1{opacity:1;margin:0;font-size:1.25rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.skD .home .tile.focused{max-width:none;padding-right:1.3rem}
+.skD .home .tile:first-child{background:#c2268f}.skD .home .tile:first-child .ic{color:#fff}.skD .home .tile:first-child .t1{color:#fff}
+.skD .home .tile:first-child.focused{background:#d63aa3}
+.skD .home .hero{max-width:none;margin-top:1.2rem;padding:1.5rem 13rem 1.5rem 2rem;border-radius:1.6rem;min-height:12rem}
+.skD .home .hero.hasbg .hbg{display:block;position:absolute;right:1.6rem;top:1.2rem;bottom:1.2rem;width:9.5rem;border-radius:.9rem;overflow:hidden;z-index:0}
+.skD .hbg img{width:100%;height:100%;object-fit:cover;display:block}
+.skD .home .hero .hn{font-size:2.6rem}
+.skD .home .conthd{margin:1.3rem 0 0;padding:1rem 1.4rem .2rem;border-radius:1.4rem 1.4rem 0 0}
+.skD .home .hmain .contbox{padding:.4rem .8rem .9rem;border-radius:0 0 1.4rem 1.4rem}
+.skD .home .contt{font-weight:700}
+.skD .row,.skD .srow,.skD .scat{border-radius:.9rem;border-left-color:transparent}
+.skD .live .pane.chs,.skD .live .pane.cats,.skD .vod .pane.cats,.skD .vod .pane.grid{border-radius:1.4rem;padding:.8rem}
+.skD .live .pane.prev,.skD .vod .pane.info{border-left:0;border-radius:1.4rem;padding:1.2rem;margin-left:1rem}
+.skD .live .pane.prev{width:calc(40% - 1rem)}
+.skD .vod .pane.info{width:calc(30% - 1rem)}
+.skD .live .pbox{border-radius:1rem;overflow:hidden}
+.skD .btn{border-radius:.9rem}
+body.skD:not(.light) .home .tile:not(:first-child),body.skD:not(.light) .home .hero,body.skD:not(.light) .home .conthd,body.skD:not(.light) .home .hmain .contbox,
+body.skD:not(.light) .live .pane.chs,body.skD:not(.light) .live .pane.prev,body.skD:not(.light) .live .pane.cats,body.skD:not(.light) .vod .pane{background:rgba(29,12,40,.82)}
+body.skD:not(.light) .home .tile.focused:not(:first-child){background:#c2268f}
+body.light.skD .home .tile:not(:first-child),body.light.skD .home .hero,body.light.skD .home .conthd,body.light.skD .home .hmain .contbox,
+body.light.skD .live .pane.chs,body.light.skD .live .pane.prev,body.light.skD .live .pane.cats,body.light.skD .vod .pane{background:rgba(255,255,255,.92)}
+body.light.skD .home .tile.focused:not(:first-child){background:#c2268f}
+body.light.skD .home .tile.focused .t1,body.light.skD .home .tile.focused .ic{color:#fff}
+body.light.skD .home .tile:first-child .ic,body.light.skD .home .tile:first-child .t1{color:#fff}
+body.light.skD .row.sel{background:#f6e3f0}
+
+/* --- E · Guida: barra fissa con etichette, grafite, canali in primo piano --- */
+.skE #rail,.skE #rail.open{width:7.2rem;padding:1.6rem .6rem 1rem;box-shadow:none}
+.skE .rtx{opacity:1;margin:0 auto;text-align:center}.skE .rname{font-size:1.05rem}.skE .rver{font-size:.7rem}
+.skE .ri{flex-direction:column;justify-content:center;height:4.6rem;padding:0;margin-bottom:.3rem;border-radius:.9rem}
+.skE .ri .ic{width:1.6rem;height:1.6rem}
+.skE .ri span,.skE #rail.open .ri span{opacity:1;margin:.35rem 0 0;font-size:.74rem;max-width:6.2rem;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.skE .ri.cur:before{left:-.6rem;top:1.2rem;bottom:1.2rem}
+.skE .ri.now{height:4.6rem}
+body.skE .screen:not(.player){padding-left:9.6rem}
+.skC .home .hmain,.skD .home .hmain,.skE .home .hmain{display:flex;flex-direction:column}
+.skC .home .hmain>*,.skD .home .hmain>*,.skE .home .hmain>*{flex:none}
+.skE .home .nowbox{order:0}.skE .home .hero{order:1}.skE .home .hd-fav,.skE .home .favrow2{order:2}.skE .home .hd-live,.skE .home .liverow{order:3}
+.skE .home .hd-list,.skE .home .listrow{order:4}.skE .home .empty{order:5}.skE .home .hd-cont,.skE .home .contbox:not(.liverow):not(.listrow):not(.favrow2):not(.filerow){order:6}.skE .home .hd-file,.skE .home .filerow{order:7}
+.skE .home .hero.hlive{max-width:none;position:relative;min-height:13rem;padding:1.6rem 2rem 1.6rem 17rem;border-radius:1.4rem;margin-top:1rem}
+.skE .hlogo{position:absolute;left:1.6rem;top:1.6rem;bottom:1.6rem;width:13rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.skE .hlogo img{max-width:80%;max-height:70%;object-fit:contain}
+.skE .home .hero.hlive .hn{font-size:2.8rem}
+.skE .home .hero.hlive .btn{margin-top:.2rem}
+.skE .lcard{width:10.5%}
+.skE .row,.skE .srow,.skE .scat{border-radius:.7rem}
+body.skE:not(.light){background:#111114}
+body.skE:not(.light) #bg:after{background:linear-gradient(rgba(17,17,20,.86),rgba(17,17,20,.94))}
+body.skE:not(.light) #rail{background:#18181d;border-right-color:#26252c}
+body.skE:not(.light) .ri{color:#c9c6d1}
+body.skE:not(.light) .ri.now{background:#2a2930}
+body.skE:not(.light) .btn{background:#24232b}
+body.skE:not(.light) .btn.primary,body.skE:not(.light) .hero .btn.primary{background:#ff6ac1;color:#111114}
+body.skE:not(.light) .row.sel,body.skE:not(.light) .srow,body.skE:not(.light) .empty,body.skE:not(.light) .nowbox{background-color:#1c1b22}
+body.skE:not(.light) .home .hero.hlive{background:#1c1b22}
+body.skE:not(.light) .hlogo,body.skE:not(.light) .lg,body.skE:not(.light) .cthumb,body.skE:not(.light) .xcard .cthumb{background:#26252c}
+body.skE:not(.light) .live .pane.prev,body.skE:not(.light) .vod .pane.info,body.skE:not(.light) .files .pane.info{border-left-color:#26252c}
+body.skE:not(.light) .contt,body.skE:not(.light) .hd-s,body.skE:not(.light) .csub,body.skE:not(.light) .cnum{color:#b9b6c2}
+body.light.skE .home .hero.hlive{background:rgba(255,255,255,.9)}
+body.light.skE .hlogo{background:#f3dcec}
+body.skE:not(.light) .pbox{background:#1c1b22}

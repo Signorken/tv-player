@@ -4,6 +4,7 @@ import re
 P = 'www/css/app.css'
 css = open(P).read()
 B, E = '/* ==== TEMA CHIARO (generato da scripts/gen-light-css.py) ==== */', '/* ==== FINE TEMA CHIARO ==== */'
+tail = css[css.index(E) + len(E):] if E in css else ''
 if B in css: css = css[:css.index(B)].rstrip() + '\n'
 src = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 TXT = {'#f8f2f6': '#2a0f2e', '#f1e6ef': '#2a0f2e', '#f3e6f2': '#2a0f2e', '#f1e8f0': '#2a0f2e',
@@ -55,6 +56,6 @@ body.light .cpbox,body.light .cthumb{background:#f3dcec}
 body.light .screen.player,body.light #hud,body.light #loading{color:#f8f2f6}
 body.light .wpc .wpn{color:#4e3556}
 body.light .wpc.focused .wpn{color:#fff}'''
-css += '\n' + B + '\n' + '\n'.join(out + focout) + '\n' + extra + '\n' + E + '\n'
+css += '\n' + B + '\n' + '\n'.join(out + focout) + '\n' + extra + '\n' + E + '\n' + tail.lstrip('\n')
 open(P, 'w').write(css)
 print(len(out), 'regole')

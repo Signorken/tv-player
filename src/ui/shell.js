@@ -16,6 +16,7 @@ const ITEMS = [
   ['live', 'tv', tr('TV in diretta'), hm => hm.openLive()],
   ['ondemand', 'film', 'On Demand', hm => hm.openVod('movie', 'all')],
   ['files', 'folder', tr('File di rete'), hm => hm.openFiles()],
+  ['guide', 'clock', tr('Guida TV'), hm => hm.openLive({ guide: true })],
   ['favs', 'star', tr('Preferiti'), hm => hm.openFavs()],
   ['search', 'search', tr('Cerca'), hm => hm.openSearch()],
   ['set', 'gear', tr('Impostazioni'), hm => hm.openSettings()]
@@ -36,7 +37,8 @@ let rail = null, items = [], sel = 0, prev = null, clockEl = null;
 export const Rail = {
   active: false,
   mini: null,      // funzione per tornare al player in finestrella (impostata dal player)
-  enabled() { return store.settings().layout !== 'B'; },
+  // A ed E hanno la barra laterale; B, C e D i pulsanti in alto
+  enabled() { const l = store.settings().layout; return l !== 'B' && l !== 'C' && l !== 'D'; },
   // entra nella barra (Sinistra dal primo elemento di una schermata)
   enter() {
     const s = router.current;
@@ -83,17 +85,26 @@ export const Rail = {
     items.forEach(e => e.classList.toggle('cur', e._id === id));
     const m = this.mini && this.mini();
     items[0].style.display = m ? '' : 'none';
+    // "Guida TV" ha una voce propria solo in Aspetto E
+    items.forEach(e => { if (e._id === 'guide') e.style.display = skin() === 'E' ? '' : 'none'; });
+    document.body.classList.toggle('athome', !!(s && s.el && s.el.classList.contains('home')));
     if (m) { const sp = items[0].lastChild; sp.innerHTML = ''; sp.appendChild(h('span', { class: 'mq' + (m.length > 13 ? ' run' : ''), text: m })); }
   }
 };
 
 function tick() { if (clockEl) clockEl.textContent = fmtClock(Date.now()); }
 
+// aspetto scelto: A, B (classici), C Cinema, D Pannelli, E Guida
+export function skin() { const l = store.settings().layout; return 'ABCDE'.indexOf(l) >= 0 && l ? l : 'A'; }
+
 export function applyShell() {
   const s = store.settings();
   clockOpt.h12 = s.clock === '12';
+  const k = skin();
   document.body.classList.toggle('layA', Rail.enabled());
   document.body.classList.toggle('layB', !Rail.enabled());
+  ['C', 'D', 'E'].forEach(x => document.body.classList.toggle('sk' + x, k === x));
+  if (rail) Rail.sync();
   tick();
 }
 
