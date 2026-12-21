@@ -33,19 +33,16 @@ export function goSection(id) {
 
 // aspetto scelto: A, B (classici), C Cinema, D Pannelli, E Guida. Si legge all'avvio: cambiarlo riavvia l'app
 let SKIN = null;
-export function skin() { if (SKIN) return SKIN; const l = store.settings().layout; return (SKIN = l && 'ABCDE'.indexOf(l) >= 0 ? l : 'A'); }
-// barra di Aspetto E: voci brevi sotto le icone, Film e Serie separati, Guida con voce propria
-const RAIL_E = [['home', 'home', 'Home'], ['live', 'tv', tr('Diretta')], ['guide', 'clock', tr('Guida')], ['movie', 'film', 'Film'], ['series', 'film', tr('Serie')],
-  ['files', 'folder', 'File'], ['favs', 'star', tr('Preferiti')], ['search', 'search', tr('Cerca')], ['set', 'gear', tr('Impostazioni')]];
+// valori interni: D = Pannelli (mostrato come "Aspetto A", predefinito), A = barra laterale ("Aspetto B"), B = pulsanti in alto ("Aspetto C")
+export function skin() { if (SKIN) return SKIN; const l = store.settings().layout; return (SKIN = l === 'A' || l === 'B' || l === 'D' ? l : 'D'); }
 
 let rail = null, items = [], sel = 0, prev = null, clockEl = null;
 
 export const Rail = {
   active: false,
   mini: null,      // funzione per tornare al player in finestrella (impostata dal player)
-  // A ed E hanno la barra laterale; B, C e D i pulsanti in alto
-  // A e B si scambiano anche senza riavvio (come prima); C, D ed E sono fissati all'avvio
-  enabled() { const k = skin(); if (k === 'C' || k === 'D' || k === 'E') return k === 'E'; return store.settings().layout !== 'B'; },
+  // la barra laterale c'è solo nell'aspetto "barra laterale" (A interno); fra A e B si passa anche senza riavvio
+  enabled() { return skin() !== 'D' && store.settings().layout !== 'B'; },
   // entra nella barra (Sinistra dal primo elemento di una schermata)
   enter() {
     const s = router.current;
@@ -89,15 +86,13 @@ export const Rail = {
     document.body.classList.toggle('playing', !!(s && s.isPlayer));
     document.body.classList.toggle('athome', !!(s && s.el && s.el.classList.contains('home')));
     // schermate disegnate dagli Aspetti C/D/E: niente orologio centrale (non c'è spazio nei loro titoli)
-    document.body.classList.toggle('noclock', !!(s && s.el && /\bskin-/.test(s.el.className)));
-    if (this.redock) this.redock();
+    document.body.classList.toggle('noclock', !!(s && s.el && /\bskin-|\bdetail\b/.test(s.el.className)));
     if (!rail) return;
     const id = s && s.railId || 'home';
     items.forEach(e => e.classList.toggle('cur', e._id === id));
     const m = this.mini && this.mini();
     items[0].style.display = m ? '' : 'none';
     document.body.classList.toggle('athome', !!(s && s.el && s.el.classList.contains('home')));
-    if (this.redock) this.redock();
     if (m) { const sp = items[0].lastChild; sp.innerHTML = ''; sp.appendChild(h('span', { class: 'mq' + (m.length > 13 ? ' run' : ''), text: m })); }
   }
 };
@@ -110,16 +105,16 @@ export function applyShell() {
   const k = skin();
   document.body.classList.toggle('layA', Rail.enabled());
   document.body.classList.toggle('layB', !Rail.enabled());
-  ['C', 'D', 'E'].forEach(x => document.body.classList.toggle('sk' + x, k === x));
+  document.body.classList.toggle('skD', k === 'D');
+  const cs = s.coverSize || 'L'; ['M', 'L', 'XL'].forEach(x => document.body.classList.toggle('cs-' + x, cs === x));
   if (rail) Rail.sync();
   tick();
 }
 
 export function initShell() {
   const list = h('div', { class: 'rlist' });
-  const E = skin() === 'E';
-  rail = h('div', { id: 'rail' }, h('div', { class: 'rhead' }, h('div', { class: 'rtx' }, h('div', { class: 'rname', text: E ? 'MX' : 'MAXENTA' }), h('div', { class: 'rver', text: 'v' + VERSION }))), list);
-  const menu = E ? RAIL_E.map(x => ({ id: x[0], icon: x[1], label: x[2] })) : MENU;
+  rail = h('div', { id: 'rail' }, h('div', { class: 'rhead' }, h('div', { class: 'rtx' }, h('div', { class: 'rname', text: 'MAXENTA' }), h('div', { class: 'rver', text: 'v' + VERSION }))), list);
+  const menu = MENU;
   items = [{ id: 'now', icon: 'play', label: tr('In riproduzione') }].concat(menu).map(m => {
     const e = h('div', { class: 'ri' + (m.id === 'set' ? ' last' : '') + (m.id === 'now' ? ' now' : ''), onclick: () => { if (Rail.active) Rail.exit(); if (m.id === 'now') { if (Rail.expandMini) Rail.expandMini(); } else goSection(m.id); } }, icon(m.icon), h('span', { text: m.label }));
     e._id = m.id; list.appendChild(e); return e;

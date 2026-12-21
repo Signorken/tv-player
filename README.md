@@ -32,7 +32,7 @@ Gira su **Android TV · Google TV · Fire OS · Samsung Tizen · LG webOS · His
 |---|---|
 | **TV in diretta** | Si apre **direttamente sull'elenco dei canali**; le categorie (anche **Sport** automatica) si aprono sopra l'elenco con **Sinistra** o con il pulsante *Categorie*. Loghi e numeri, preferiti, ricerca, zapping con ▲▼ e con i numeri. **Guida TV a griglia** (canali × orari, OK sul programma in onda apre il canale) |
 | **On Demand** | Film e serie **insieme** (filtro *Tutto*) o separati (*Film*, *Serie TV*, *Sport*). **Raccolte**: Tutti, Preferiti, **La mia lista** (da guardare più tardi, separata dai preferiti), Continua a guardare. **Ordina** per titolo (A-Z, Z-A) o per valutazione, in tutte le categorie. Etichette colorate **FILM** / **SERIE TV** quando sono mescolati. Locandine, scheda con trama, voto, cast e durata; stagioni ed episodi; ripresa dal punto in cui eri |
-| **Home** | Barra **In riproduzione** quando c'è un video nella finestrella (OK = schermo intero), riga **La mia lista** della sorgente scelta in alto, che unisce la lista dell'app e quella salvata sul **portale del provider** (categoria "La mia lista" / "My list") senza doppioni (in Aspetto A al posto dei pulsanti, in Aspetto B sotto), **Canali preferiti** (OK apre il canale e nel player ▲▼ scorre solo tra i preferiti), *Riprendi da dove eri rimasto*, **Continua a guardare** (locandine verticali; i film finiti spariscono da soli, per le serie una sola tessera con l'episodio a metà o il **prossimo episodio**, che si apre con tutta la stagione nel player), **Canali visti di recente**, **File di rete** (una tessera per ogni NAS, cartella o chiavetta USB collegata). Ogni riga si toglie con l'ultima tessera *Rimuovi riga* |
+| **Home** | **Tutta in una schermata**, senza scorrere in alto/basso: le righe sono **schede** (una riga alla volta, scorre solo in orizzontale; Su da una riga torna alla sua scheda). Barra **In riproduzione** quando c'è un video nella finestrella (OK = schermo intero), riga **La mia lista** della sorgente scelta in alto, che unisce la lista dell'app e quella salvata sul **portale del provider** (categoria "La mia lista" / "My list") senza doppioni **Canali preferiti** (solo il **logo del canale, grande**, o il nome se manca; OK apre il canale e nel player ▲▼ scorre solo tra i preferiti), *Riprendi da dove eri rimasto*, **Continua a guardare** (locandine verticali; i film finiti spariscono da soli, per le serie una sola tessera con l'episodio a metà o il **prossimo episodio**, che si apre con tutta la stagione nel player), **Canali visti di recente**, **File di rete** (una tessera per ogni NAS, cartella o chiavetta USB collegata). Ogni riga si toglie con l'ultima tessera *Rimuovi riga* |
 | **Player** | Pensato per telecomandi **senza numeri né tasti colorati**: pannelli laterali per canali/episodi e per le opzioni (audio, sottotitoli, preferiti, formato, flusso alternativo). Lingua audio ricordata. **Episodio successivo automatico** con conto alla rovescia (Indietro lo annulla, *Disattiva* lo spegne). **Finestrella** per continuare a guardare mentre navighi |
 | **Ricerca unica** | Una sola ricerca su canali, film e serie della sorgente scelta, risultati in tre gruppi (voce *Cerca* nella barra laterale) |
 | **Chiavette USB** | Computer: le chiavette e i dischi esterni compaiono da soli. Android/Google TV: compaiono da soli; la prima volta Android chiede il permesso di leggerle. Samsung: tramite le API di Tizen (da verificare sul televisore). LG e Hisense non permettono alle app di leggere la USB |
@@ -40,7 +40,7 @@ Gira su **Android TV · Google TV · Fire OS · Samsung Tizen · LG webOS · His
 | **Lettore video** | Su Android/Google TV il video passa per **ExoPlayer** e su Samsung per **AVPlay**: il decoder della TV disegna il video direttamente sullo schermo, sotto l'interfaccia (meno fotogrammi persi sulle chiavette). Se il lettore nativo non riesce si passa da solo al lettore web. Si può scegliere in *Impostazioni › Riproduzione › Lettore video* |
 | **Formati** | HLS (nativo o hls.js), MPEG-TS (mpegts.js), MP4/MKV nativi; sull'app per computer anche un **convertitore ffmpeg** per HEVC, AC3/DTS e server che non permettono di scorrere |
 | **Lingua** | **Italiano e inglese**: in automatico l'inglese se il dispositivo non è in italiano; si cambia in *Impostazioni › Aspetto › Lingua* |
-| **Aspetto** | **Tema scuro** (predefinito) o **chiaro** con i suoi sfondi, scelta dello sfondo con **miniature**, due disposizioni (barra laterale **A** o pulsanti **B**), orologio 12/24 h, 12 sfondi astratti, dimensione automatica rispetto allo schermo + zoom manuale, suoni di navigazione, transizioni leggere, **profilo prestazioni automatico** e indicatore di prestazioni |
+| **Aspetto** | **Tema scuro** (predefinito) o **chiaro** con i suoi sfondi, scelta dello sfondo con **miniature**, tre disposizioni (**A Pannelli**, predefinita, semitrasparenti sullo sfondo; **B** barra laterale; **C** pulsanti in alto), **dimensione delle copertine** (normale, grande, molto grande: Home, On Demand a 4/3/2 colonne, schede, archivi), orologio 12/24 h, 12 sfondi astratti, dimensione automatica rispetto allo schermo + zoom manuale, suoni di navigazione, transizioni leggere, **profilo prestazioni automatico** e indicatore di prestazioni |
 | **Input** | Telecomando, tastiera Bluetooth/USB, tastiera a schermo (Shift e blocco maiuscole), tastiera di sistema della TV, **smartphone** come tastiera e telecomando |
 
 ---
@@ -49,13 +49,13 @@ Gira su **Android TV · Google TV · Fire OS · Samsung Tizen · LG webOS · His
 
 | | |
 |---|---|
-| ![Barra laterale](docs/screenshots/02-barra-laterale.jpg) **Barra laterale** (Aspetto A): a sole icone, si apre con i nomi quando ci entri | ![On Demand](docs/screenshots/03-on-demand.jpg) **On Demand**: filtri e raccolte a sinistra, film e serie insieme |
+| ![Barra laterale](docs/screenshots/02-barra-laterale.jpg) **Barra laterale** (Aspetto B): a sole icone, si apre con i nomi quando ci entri | ![On Demand](docs/screenshots/03-on-demand.jpg) **On Demand**: filtri e raccolte a sinistra, film e serie insieme |
 | ![Scheda](docs/screenshots/04-scheda-film.jpg) **Scheda film** con Riprendi, Preferiti e La mia lista | ![TV in diretta](docs/screenshots/05-tv-in-diretta.jpg) **TV in diretta** con categoria Sport automatica |
 | ![Player](docs/screenshots/06-player.jpg) **Player** con guida programmi | ![Canali](docs/screenshots/07-player-canali.jpg) **Sinistra** nel player: elenco canali |
 | ![Opzioni](docs/screenshots/08-player-opzioni.jpg) **Destra** nel player: opzioni | ![Finestrella](docs/screenshots/09-finestrella.jpg) **Finestrella** e tessera *In riproduzione* |
-| ![Aspetto B](docs/screenshots/10-home-aspetto-b.jpg) **Aspetto B**: pulsanti a icone, il selezionato mostra il nome | ![Impostazioni](docs/screenshots/11-impostazioni.jpg) **Impostazioni** a categorie |
-| ![Aspetto C](docs/screenshots/15-home-aspetto-c.jpg) **Aspetto C · Cinema**: menu a pillole, titolo da riprendere in grande con la copertina, riquadri 16:9; TV in diretta con anteprima a tutto schermo e striscia dei canali | ![Aspetto D](docs/screenshots/16-home-aspetto-d.jpg) **Aspetto D · Pannelli** (chiaro): riquadro grande da riprendere, sezioni 2×2, preferiti in schede; TV in diretta con categorie a schede, anteprima grande e ORA/DOPO |
-| ![Aspetto E](docs/screenshots/17-home-aspetto-e.jpg) **Aspetto E · Guida** (grafite): riquadro TV grande dove si aggancia la finestrella, preferiti con programma in onda, voce *Guida* con anteprima | |
+| ![Aspetto C](docs/screenshots/10-home-aspetto-b.jpg) **Aspetto C**: pulsanti a icone, il selezionato mostra il nome | ![Impostazioni](docs/screenshots/11-impostazioni.jpg) **Impostazioni** a categorie |
+| ![Pannelli](docs/screenshots/15-home-pannelli.jpg) **Aspetto A · Pannelli** (predefinito): riquadro grande da riprendere, sezioni 2×2 e righe a schede, tutto in una schermata, con lo sfondo scelto dietro | ![Preferiti](docs/screenshots/16-home-pannelli-preferiti.jpg) **Canali preferiti**: i loghi dei canali, grandi |
+| ![TV in diretta](docs/screenshots/17-live-pannelli.jpg) **TV in diretta (Pannelli)**: categorie a schede, elenco con programma in onda, anteprima grande e ORA/DOPO | |
 | ![Guida TV](docs/screenshots/12-guida-tv.jpg) **Guida TV** a griglia | ![Ricerca](docs/screenshots/13-ricerca.jpg) **Ricerca unica** su canali, film e serie |
 | ![Tema chiaro](docs/screenshots/14-tema-chiaro.jpg) **Tema chiaro** con i suoi sfondi | |
 
@@ -143,7 +143,7 @@ Il telecomando di riferimento è quello **moderno senza tasti numerici né color
 |---|---|
 | Frecce / OK / Indietro | sposta, apri, torna indietro |
 | **OK tenuto premuto** | menu opzioni dell'elemento (preferiti, La mia lista, togli dalla riga…) |
-| **Sinistra** dal primo elemento | apre la **barra laterale** (Aspetto A); Destra o Indietro la richiudono |
+| **Sinistra** dal primo elemento | apre la **barra laterale** (Aspetto B); Destra o Indietro la richiudono |
 | **Indietro dalla Home** | chiude il video nella finestrella; poi chiede se uscire |
 | **Indietro tenuto premuto** | chiude il player o la finestrella |
 
@@ -175,7 +175,7 @@ Sul computer: frecce, Invio, Esc, F1–F4 = colori, PagSu/PagGiù = CH±, **Ctrl
 |---|---|
 | **Sorgenti** | aggiungi, modifica, aggiorna elenco, elimina, sorgente attiva |
 | **Riproduzione** | **lettore video** (nativo ExoPlayer/AVPlay o web), **frequenza dello schermo 50 Hz** (Android), **episodio successivo automatico**, formato dirette Xtream (HLS/TS), lingua audio preferita, **finestrella**, anteprima video scorrendo i canali, buffer, convertitore (computer) |
-| **Aspetto** | **lingua** (automatica, italiano, inglese), **tema** (scuro/chiaro), **disposizione A/B**, orologio 12/24 h, **schermata all'avvio** (Home, TV, On Demand, Sport, Preferiti, ultimo canale), sfondo, **dimensione interfaccia** (automatica 100%, 70–150%), **suoni di navigazione**, **prestazioni** (automatiche / massima qualità / leggere), **indicatore prestazioni** |
+| **Aspetto** | **lingua** (automatica, italiano, inglese), **tema** (scuro/chiaro), **disposizione A/B/C**, **dimensione copertine**, orologio 12/24 h, **schermata all'avvio** (Home, TV, On Demand, Sport, Preferiti, ultimo canale), sfondo, **dimensione interfaccia** (automatica 100%, 70–150%), **suoni di navigazione**, **prestazioni** (automatiche / massima qualità / leggere), **indicatore prestazioni** |
 | **Rete e telefono** | telefono come tastiera/telecomando (QR), server companion, identità del lettore (computer) |
 | **Guida e dati** | finestra della guida programmi (6–48 h), svuota cache e guida |
 | **Informazioni** | versione, verifica aggiornamenti, piattaforma e comandi, crediti |

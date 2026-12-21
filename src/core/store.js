@@ -9,7 +9,8 @@ const DEFAULTS = {
     theme: 'dark',           // tema: dark (predefinito) | light
     wallpaper: '01-aurora',   // sfondo (vedi www/wallpapers) oppure 'none'
     audioLang: '',           // lingua audio preferita (it, en…): ricordata quando la scegli nel player
-    layout: 'A',             // A = barra laterale, B = pulsanti in alto
+    layout: 'D',             // D = Pannelli ("Aspetto A", predefinito), A = barra laterale ("B"), B = pulsanti in alto ("C")
+    coverSize: 'L',          // locandine e copertine: M normale, L grande, XL molto grande
     clock: '24',             // 24 | 12
     startScreen: 'home',     // schermata all'avvio: home | live | movie | series | sport | favs | last
     miniPlayer: 'always',    // Indietro dal player = finestrella: always | live | vod | never
@@ -63,6 +64,8 @@ export function load() {
   if (!st.mig21) { st.mig21 = 1; st.lowPower = false; }
   // 2.4: "Risparmio risorse" diventa il profilo prestazioni (chi l'aveva attivato resta in modalità leggera)
   if (!st.mig24) { st.mig24 = 1; st.perf = st.lowPower ? 'lite' : 'auto'; }
+  // 2.13: gli aspetti Cinema (C) e Guida (E) non esistono più: si passa ai Pannelli, il nuovo predefinito
+  if (st.layout !== 'A' && st.layout !== 'B' && st.layout !== 'D') st.layout = 'D';
   // la cronologia dei visti e i progressi non crescono all'infinito
   trimMap(data.watched, 3000); trimMap(data.progress, 800);
   window.addEventListener('pagehide', flush);

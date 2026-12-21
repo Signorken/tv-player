@@ -66,6 +66,9 @@ export function move(dir) {
     const back = last.from; last = { dir: dir, from: current, to: back };
     keepMem(dir, back); moving = true; focus(back); moving = false; return true;
   }
+  // uscite fisse di un gruppo (Su da una riga della Home = la sua scheda)
+  const pg = current.parentNode;
+  if (pg && pg._navOut && pg._navOut[dir]) { const e = pg._navOut[dir](); if (e && e !== current && list.indexOf(e) >= 0) { last = { dir: dir, from: current, to: e }; keepMem(dir, e); moving = true; focus(e); moving = false; return true; } }
   const c = current.getBoundingClientRect();
   const vert = dir === 'up' || dir === 'down';
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
@@ -111,6 +114,9 @@ export function move(dir) {
     }
   }
   if (!best) return false;
+  // gruppi con un punto d'ingresso (barra delle schede, riga della Home): entrandoci da fuori si arriva lì
+  const grp = best.parentNode;
+  if (grp && grp._navEnter && !grp.contains(current)) { const e = grp._navEnter(dir); if (e && e !== current && list.indexOf(e) >= 0) best = e; }
   last = { dir: dir, from: current, to: best };
   keepMem(dir, best);
   moving = true; focus(best); moving = false;

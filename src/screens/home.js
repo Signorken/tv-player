@@ -4,7 +4,7 @@ import * as store from '../core/store.js';
 import * as nav from '../core/nav.js';
 import { router } from '../core/router.js';
 import { icon } from '../ui/icons.js';
-import { hints, img, setImg } from '../ui/chrome.js';
+import { hints, img, setImg, remPx } from '../ui/chrome.js';
 import * as Modal from '../ui/modal.js';
 import { openSource, sourceById, liveOpts, movieOpts, fileOpts, episodesOpts, isReady, showLoading, hideLoading } from '../core/session.js';
 import { createSource } from '../sources/index.js';
@@ -136,12 +136,57 @@ export class HomeScreen {
     this.fileHd = h('div', { class: 'conthd hd-file' }, h('div', { class: 'contt', text: tr('File di rete') }), h('span', { class: 'contnote', text: tr('NAS, cartelle e chiavette USB') }));
     this.fileRow = h('div', { class: 'contbox filerow' });
     this.usb = [];
+    // righe a schede: si vede una riga alla volta (scorre solo in orizzontale), la Home sta tutta in una schermata
+    this.rowsDef = [
+      { id: 'cont', row: this.cont, t: tr('Continua a guardare') },
+      { id: 'list', row: this.listRow, t: tr('La mia lista') },
+      { id: 'fav', row: this.favRow, t: tr('Canali preferiti') },
+      { id: 'live', row: this.liveRow, t: tr('Canali visti di recente') },
+      { id: 'file', row: this.fileRow, t: tr('File di rete') }];
+    this.rtabs = h('div', { class: 'rtabs' }); this.rbox = h('div', { class: 'rbox' });
+    // entrando nella barra delle schede (da sopra o da sotto) si arriva sempre sulla scheda aperta
+    this.rtabs._navEnter = () => { const r = this.curRow(); return r ? r.tab : null; };
+    this.rowsDef.forEach(r => {
+      r.tab = h('div', { class: 'rtab', 'data-f': 1, onclick: () => this.showTab(r.id) }, h('span', { text: r.t }));
+      r.tab.onfocusnav = () => this.showTab(r.id);
+      this.rtabs.appendChild(r.tab);
+      r.row.setAttribute('data-scroll', 1);
+      // entrando nella riga si arriva sul primo riquadro visibile
+      r.row._navEnter = () => { const b = r.row.getBoundingClientRect().left; return [].filter.call(r.row.children, c => c.hasAttribute('data-f')).find(c => c.getBoundingClientRect().right > b + 4) || null; };
+      r.row._navOut = { up: () => r.tab };
+      this.rbox.appendChild(r.row);
+    });
+    this.hmain = h('div', { class: 'hmain' }, this.nowBox, this.hero, this.empty, this.rtabs, this.rbox);
     this.el = h('div', { class: 'screen home' },
       h('div', { class: 'hbar' }, h('div', { class: 'brand' }, h('img', { class: 'blogo', src: 'logo-128.png', alt: '' }), h('span', { text: 'MAXENTA' })), h('div', { class: 'hbr' }, platform.isDesktop ? h('div', { class: 'btn small', 'data-f': 1, title: tr('Aggiungi sorgente (Ctrl+V per incollare un link)'), onclick: () => addSourceFlow() }, icon('plus'), h('span', { text: tr('Aggiungi') })) : null, this.srcBtn)),
-      this.tiles, h('div', { class: 'hmain', 'data-scroll': 1 }, this.nowBox, this.listHd, this.listRow, this.favHd, this.favRow, this.hero, this.empty, this.contHd, this.cont, this.liveHd, this.liveRow, this.fileHd, this.fileRow),
+      this.tiles, this.hmain,
       hints([['ok', tr('Apri')], ['menu', tr('Opzioni')], ['back', tr('Esci')]]));
-    // Aspetti C, D, E: stessa logica e stesse righe, disposizione diversa
+    // Pannelli: stessa logica e stesse righe, disposizione a riquadri
     if (SKINS[skin()]) this.sk = SKINS[skin()](this);
+    window.addEventListener('resize', () => { if (router.current === this) this.fitCards(); });
+  }
+  curRow() { const a = this.rowsDef.filter(r => r.has); return a.find(r => r.id === this.tab) || a[0] || null; }
+  showTab(id) {
+    if (id) this.tab = id;
+    const cur = this.curRow();
+    this.rowsDef.forEach(r => { const on = r === cur; r.row.classList.toggle('on', on); r.tab.classList.toggle('cur', on); });
+  }
+  // quali schede hanno contenuto (le righe vuote sono nascoste dai loro render)
+  syncTabs() {
+    let any = false;
+    this.rowsDef.forEach(r => { r.has = r.row.style.display !== 'none' && r.row.children.length > 0; r.tab.style.display = r.has ? '' : 'none'; if (r.has) any = true; });
+    this.rtabs.style.display = this.rbox.style.display = any ? '' : 'none';
+    this.showTab();
+    this.fitCards();
+  }
+  // larghezza dei riquadri: quella scelta in "Dimensione copertine", ridotta se l'altezza disponibile non basta
+  fitCards() {
+    const H = this.rbox.clientHeight; if (!H) return;
+    const rem = remPx(), D = skin() === 'D';
+    const base = (D ? { M: 7.5, L: 9.2, XL: 11 } : { M: 8.5, L: 11, XL: 14 })[store.settings().coverSize || 'L'] || 9;
+    const cw = Math.max(5 * rem, Math.min(base * rem, (H - 3.4 * rem) / 1.5));
+    const v = Math.round(cw) + 'px';
+    if (this._cw !== v) { this._cw = v; this.rbox.style.setProperty('--cw', v); }
   }
   onShow(first) {
     const act = store.activeSource();
@@ -175,11 +220,11 @@ export class HomeScreen {
       this.empty.style.display = '';
     } else this.empty.style.display = 'none';
     if (this.sk && this.sk.show) this.sk.show(first);
+    this.syncTabs();
     const cf = nav.getFocus();
     // appena comparsa la barra "In riproduzione" (si torna dal player in finestrella) il cursore va lì
     const had = this._hadNow; this._hadNow = !!Mini.player;
-    const nf = this.sk && this.sk.nowFocus ? this.sk.nowFocus() : this.nowBox.firstChild;
-    if (Mini.player && !had && nf) { nav.focus(nf); return true; }
+    if (Mini.player && !had && this.nowBox.firstChild) { nav.focus(this.nowBox.firstChild); return true; }
     if (first || !cf || !this.el.contains(cf) || !cf.offsetParent) {
       nav.focus(this.firstFocus());
     }
@@ -190,7 +235,7 @@ export class HomeScreen {
   same(name, sig) { if (this['_sig' + name] === sig) return true; this['_sig' + name] = sig; return false; }
   renderCont() {
     const rec = store.contItems(10), live0 = store.liveItems(8);
-    const sig = rec.map(r => { const p = store.getProgress(r.key); return r.key + ':' + (p ? Math.round(p.pos / 30) : '') + (r.upnext ? 'n' : ''); }).join() + '|' + live0.map(r => r.key).join() + '|' + store.settings().lang + skin();
+    const sig = rec.map(r => { const p = store.getProgress(r.key); return r.key + ':' + (p ? Math.round(p.pos / 30) : '') + (r.upnext ? 'n' : ''); }).join() + '|' + live0.map(r => r.key).join() + '|' + store.settings().lang + skin() + '|' + ((this.listItems()[0] || {}).id || '');
     if (this.same('cont', sig)) return;
     this.cont.innerHTML = '';
     this.contHd.style.display = rec.length ? '' : 'none';
@@ -215,12 +260,12 @@ export class HomeScreen {
       c._meta = r; this.liveRow.appendChild(c);
     });
     if (live.length) this.liveRow.appendChild(this.liveX);
+    this.syncTabs();
     // niente da riprendere: in Aspetto A mostra comunque i pulsanti delle sezioni
     this.el.classList.toggle('nocont', !rec.length && !live.length && !this.listItems().length && !this.favItems().length);
   }
   // video nella finestrella: tessera in cima alla Home per tornarci o chiuderlo
   renderNow() {
-    if (this.sk && this.sk.noNow) { this.nowBox.style.display = 'none'; if (this.sk.show) this.sk.show(); return; }
     const m = Mini.player;
     this.nowBox.innerHTML = '';
     this.nowBox.style.display = m ? '' : 'none';
@@ -229,7 +274,6 @@ export class HomeScreen {
     const main = h('div', { class: 'nowmain', 'data-f': 1, onclick: () => { if (Mini.player) Mini.player.expand(); } },
       icon('play'), h('div', { class: 'nowt' }, h('div', { class: 'hg', text: tr('IN RIPRODUZIONE') }), h('div', { class: 'nown', text: m.cur ? m.cur.title : '' })),
       h('div', { class: 'nowok' }, icon('full'), h('span', { text: tr('Schermo intero') })));
-    main.onfocusnav = () => { this.nowBox.parentNode.scrollTop = 0; };
     this.nowBox.appendChild(main);
     this.nowBox.appendChild(h('div', { class: 'btn small nowx', 'data-f': 1, onclick: () => { Mini.close(); } }, icon('x'), h('span', { text: tr('Chiudi') })));
   }
@@ -257,7 +301,16 @@ export class HomeScreen {
       for (let i = 0; i < cs.length; i++) (await items(cs[i].id).catch(() => [])).forEach(it => pl.items.push({ kind: kind, src: act.id, id: it.id, name: it.name, poster: it.poster, ext: it.ext, item: Object.assign({ _mode: kind }, it), prov: 1 }));
     };
     Promise.all([grab(() => src.vodCats(), id => src.vodItems(id), 'movie'), src.seriesCats ? grab(() => src.seriesCats(), id => src.seriesItems(id), 'series') : null])
-      .then(() => { if (pl === this._pl && pl.items.length && router.current === this) this.renderList(true); });
+      .then(() => {
+        if (pl !== this._pl || !pl.items.length || router.current !== this) return;
+        this.renderList(true);
+        // niente da riprendere: il riquadro in primo piano passa dall'invito (o dall'ultimo canale) a "La mia lista"
+        if (!store.contItems(1).length) {
+          const f = nav.getFocus(), inHero = f && this.hero.contains(f);
+          this.renderHero(null, store.liveItems(1)[0]);
+          if (inHero) nav.focus(this.hero.querySelector('[data-f]') || this.hero);
+        }
+      });
   }
   renderList(keepFocus) {
     const items = this.listItems();
@@ -275,6 +328,7 @@ export class HomeScreen {
     });
     this.el.classList.toggle('haslist', items.length > 0);
     this.el.classList.toggle('nocont', !store.contItems(1).length && !store.liveItems(1).length && !items.length && !this.favItems().length);
+    this.syncTabs();
     if (fi >= 0 && this.listRow.children.length) nav.focus(this.listRow.children[Math.min(fi, this.listRow.children.length - 1)], true);
   }
   // ---- canali preferiti
@@ -286,14 +340,17 @@ export class HomeScreen {
   renderFavs() {
     const items = this.favItems();
     if (this.same('fav', items.map(x => x.id + x.name).join() + '|' + (store.activeSource() || {}).id)) return;
-    if (this.sk && this.sk.favs) { this.sk.favs(items); return; }
+    if (this.sk && this.sk.favs) this.sk.favs(items);
     this.favRow.innerHTML = '';
     this.favHd.style.display = this.favRow.style.display = items.length ? '' : 'none';
+    // solo il logo del canale, grande; se manca (o non si carica) il nome
     items.forEach(r => {
-      const im = img(); setImg(im, r.logo);
-      const c = h('div', { class: 'ccard lcard', 'data-f': 1, onclick: () => this.playFav(r) }, h('div', { class: 'cthumb' }, im), h('div', { class: 'cname', text: r.name }));
+      const name = h('div', { class: 'fname', text: r.name }), th = h('div', { class: 'cthumb' });
+      if (r.logo) { const im = img(); im.onerror = () => { th.innerHTML = ''; th.appendChild(name); }; setImg(im, r.logo); th.appendChild(im); } else th.appendChild(name);
+      const c = h('div', { class: 'ccard lcard fcard', 'data-f': 1, title: r.name, onclick: () => this.playFav(r) }, th);
       c._fav = r; this.favRow.appendChild(c);
     });
+    this.syncTabs();
   }
   async playFav(r) {
     const cfg = sourceById(r.src); if (!cfg) { Modal.toast(tr('La sorgente non esiste più')); return; }
@@ -350,6 +407,7 @@ export class HomeScreen {
         h('div', { class: 'cname', text: t.name }), h('div', { class: 'csub', text: t.sub || '' }));
       this.fileRow.appendChild(c);
     });
+    this.syncTabs();
     if (fi >= 0 && this.fileRow.children.length) nav.focus(this.fileRow.children[Math.min(fi, this.fileRow.children.length - 1)], true);
   }
   async openTarget(t) {
@@ -393,7 +451,6 @@ export class HomeScreen {
     this.hero.appendChild(h('div', { class: 'hs', text: r.sub || '' }));
     if (p && p.dur) this.hero.appendChild(h('div', { class: 'hbar2' }, h('div', { style: 'width:' + Math.min(100, p.pos / p.dur * 100) + '%' })));
     const b = h('div', { class: 'btn primary', 'data-f': 1, onclick: () => playMeta(r) }, icon('play'), h('span', { text: p && p.pos > 30 ? tr(' Riprendi') : tr(' Guarda') }));
-    b.onfocusnav = () => { this.hero.parentNode.scrollTop = 0; };
     this.hero.appendChild(b);
   }
   // scheda di un elemento di "Continua a guardare": film, oppure la serie dell'episodio
@@ -406,8 +463,6 @@ export class HomeScreen {
       else playMeta(r);
     } catch (e) { Modal.toast(tr('Errore: ') + e.message, 5000); }
   }
-  // finestrella grande agganciata (Aspetto E)
-  dockTarget() { return this.sk && this.sk.dock ? this.sk.dock() : null; }
   // Guida TV a griglia direttamente dalla Home (Aspetto E): tutti i canali, dall'ultimo visto
   async openGuideTV() {
     const cfg = await needMedia(); if (!cfg) return;
@@ -440,7 +495,7 @@ export class HomeScreen {
   firstFocus() {
     if (!store.get().sources.length) return this.empty.querySelector('.btn');
     if (this.sk && this.sk.first) { const f = this.sk.first(); if (f) return f; }
-    if (document.body.classList.contains('layA')) return this.hero.querySelector('[data-f]') || this.listRow.querySelector('[data-f]') || this.cont.querySelector('[data-f]') || this.liveRow.querySelector('[data-f]') || this.srcBtn;
+    if (document.body.classList.contains('layA')) { const r = this.curRow(); return this.hero.querySelector('[data-f]') || (r && r.tab) || this.srcBtn; }
     return this.tLive;
   }
   async openFiles() {

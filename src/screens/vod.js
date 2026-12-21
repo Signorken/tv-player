@@ -13,7 +13,6 @@ import * as Modal from '../ui/modal.js';
 import { showLoading, hideLoading } from '../core/session.js';
 import { DetailScreen } from './detail.js';
 import { tr } from '../core/i18n.js';
-import { skin } from '../ui/shell.js';
 
 // unisce due elenchi ordinandoli per data di aggiunta (se nota), altrimenti alternandoli
 function mergeRecent(a, b) {
@@ -61,8 +60,7 @@ export class VodScreen {
     this.opts = opts || {};
     // mix: 'all' = film e serie insieme (predefinito di On Demand), 'sport' = eventi sportivi di film e serie
     this.mix = this.opts.mix || (this.opts.sport ? 'sport' : '');
-    // Aspetto E ha voci separate per Film e Serie nella barra
-    this.railId = skin() === 'E' ? (mode === 'series' ? 'series' : 'movie') : 'ondemand';
+    this.railId = 'ondemand';
     this.src = src; this.mode = this.baseMode = mode; this.zone = 'grid'; this.query = '';
     this.title = this.mix === 'sport' ? tr('Sport on demand') : this.mix ? 'On Demand' : mode === 'movie' ? tr('Film') : tr('Serie TV');
     this.hd = header('On Demand', src.name, [
@@ -87,7 +85,8 @@ export class VodScreen {
       onSelect: it => this.catOk(it),
       onEdge: d => { if (d === 'right') { this.setZone('grid'); return true; } if (d === 'up') { this.setZone('bar'); return true; } if (d === 'left') Rail.enter(); return true; }
     });
-    this.cols = 4;
+    // colonne della griglia secondo "Dimensione copertine": normale 4, grande 3, molto grande 2
+    this.cols = { M: 4, L: 3, XL: 2 }[store.settings().coverSize || 'L'] || 3;
     this.grid = new VList({
       cols: this.cols,
       rowH: W => Math.round((W / this.cols) * 1.42 + remPx() * 2.6),

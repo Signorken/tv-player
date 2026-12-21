@@ -17,6 +17,7 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   // tasto "lungo" senza keydown ripetuti (come i telecomandi Samsung)
   const longOk = async () => { await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }))); await sleep(900); await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true }))); await sleep(300); };
 
+  await page.evaluateOnNewDocument(() => { try { const k = 'tvapp.v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = d.settings || {}; if (!d.settings.layout) { d.settings.layout = 'A'; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) { } }); // queste prove partono dall'aspetto barra laterale (il predefinito fino alla 2.12)
   await page.goto('http://localhost:8787/app/'); await sleep(500);
   await page.evaluate(() => {
     const s = window.__app.store; s.settings().proxyMedia = true; s.settings().lowPower = false;
@@ -198,7 +199,7 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   ok('finestrella "solo film e serie": Indietro da un canale chiude il player', !(await page.$('.screen.player')) && (await cur()) === 'live');
   await page.evaluate(() => { window.__app.store.settings().miniPlayer = 'always'; });
   await goHome();
-  ok('Home: riga canali recenti con "Rimuovi riga"', await page.evaluate(() => getComputedStyle(document.querySelector('.liverow')).display !== 'none'));
+  ok('Home: riga canali recenti con "Rimuovi riga"', await page.evaluate(() => { window.__app.router.current.showTab('live'); return getComputedStyle(document.querySelector('.liverow')).display !== 'none' && !!document.querySelector('.liverow .xcard'); }));
   await page.evaluate(() => window.__app.router.current.liveX.click()); await sleep(300);
   ok('Rimuovi riga nasconde i canali recenti', await page.evaluate(() => getComputedStyle(document.querySelector('.liverow')).display === 'none'));
 
@@ -235,7 +236,7 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   await goHome();
   await page.evaluate(() => { const s = window.__app.store; s.get().liveClearedAt = 0; s.get().recents.forEach(r => { delete r.hid; }); s.addRecent(s.favKey('x1', 'live', '2'), { kind: 'live', src: 'x1', id: '2', name: 'Canale 2' }); window.__app.router.current.refresh(); });
   await sleep(300);
-  await page.evaluate(() => window.__app.nav.focus(document.querySelector('.liverow .ccard')));
+  await page.evaluate(() => { window.__app.router.current.showTab('live'); window.__app.nav.focus(document.querySelector('.liverow .ccard')); });
   await key('ArrowRight', 10); await sleep(200);
   ok('"Rimuovi riga" raggiungibile andando sempre a destra', await page.evaluate(() => { const f = document.querySelector('.focused'); return f && f.classList.contains('xcard'); }));
   await key('Enter'); await sleep(300);
