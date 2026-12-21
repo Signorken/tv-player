@@ -14,6 +14,7 @@ const res = []; const ok = (n, c, x) => { res.push(c); console.log((c ? 'PASS ' 
   const wait = async (fn, ms) => { try { await page.waitForFunction(fn, { timeout: ms || 12000, polling: 200 }); return true; } catch (e) { return false; } };
   const text = sel => page.$eval(sel, e => e.textContent).catch(() => null);
   const goHome = async () => { await page.evaluate(() => window.__app.router.home()); await sleep(400); };
+  await page.evaluateOnNewDocument(() => { try { const k = 'tvapp.v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = d.settings || {}; if (!d.settings.layout) { d.settings.layout = 'A'; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) { } }); // queste prove partono dall'aspetto barra laterale (il predefinito fino alla 2.12)
   await page.goto('http://localhost:8787/app/'); await sleep(500);
   await page.evaluate(() => {
     const s = window.__app.store; s.settings().proxyMedia = true;

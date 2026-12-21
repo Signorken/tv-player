@@ -12,7 +12,7 @@ import * as Modal from '../ui/modal.js';
 import { Engine } from '../ui/engine.js';
 import { liveOpts, showLoading, hideLoading } from '../core/session.js';
 import { PlayerScreen, Mini } from './player.js';
-import { Rail, skin, goSection } from '../ui/shell.js';
+import { Rail, skin } from '../ui/shell.js';
 import { HStrip } from '../ui/hstrip.js';
 import { fmtClock } from '../core/util.js';
 
@@ -45,7 +45,7 @@ export class LiveScreen {
       fill: (n, it) => { if (n._it === it) return; n._it = it; n.firstChild.textContent = it.name; n.lastChild.textContent = it.count != null ? it.count : ''; },
       onChange: it => this.pickCat(it),
       onSelect: () => this.setZone('chs'),
-      onEdge: d => { if (d === 'right') { this.setZone('chs'); return true; } if (d === 'up') { this.setZone(skin() === 'C' ? 'chs' : 'bar'); return true; } if (d === 'left' && skin() !== 'C') Rail.enter(); return true; }
+      onEdge: d => { if (d === 'right') { this.setZone('chs'); return true; } if (d === 'up') { this.setZone('bar'); return true; } if (d === 'left') Rail.enter(); return true; }
     });
     const SK = this.sk = skin();
     const chOpts = {
@@ -54,20 +54,10 @@ export class LiveScreen {
       onSelect: (ch, i) => this.play(i),
       onMenu: ch => this.channelMenu(ch)
     };
-    if (SK === 'C') {
-      // Aspetto C: striscia orizzontale in basso; Su = menu, Giù = categorie
-      this.chs = new HStrip(Object.assign({
-        cardW: () => Math.round(remPx() * 12.5),
-        build: () => {
-          const im = img(), r = h('div', { class: 'hcard' }, h('div', { class: 'hch' }, h('div', { class: 'lg' }, im), h('span', { class: 'cnum' })), h('div', { class: 'cn' }), h('div', { class: 'cnw' }));
-          r._im = im; r._n = r.firstChild.lastChild; r._nm = r.children[1]; r._nw = r.children[2]; return r;
-        },
-        onEdge: d => { if (d === 'up') { this.setZone('bar'); return true; } if (d === 'down') { this.setZone('cats'); return true; } return true; }
-      }, chOpts));
-    } else {
-      const rich = SK === 'D' || SK === 'E';
+    {
+      const rich = SK === 'D';
       this.chs = new VList(Object.assign({
-        rowH: rich ? () => Math.round(remPx() * (SK === 'D' ? 4.1 : 3.6)) : rh,
+        rowH: rich ? () => Math.round(remPx() * 4.1) : rh,
         build: () => {
           const logo = h('div', { class: 'lg' }); const im = img(); logo.appendChild(im);
           const nm = h('div', { class: 'cn' }), nw = rich ? h('div', { class: 'cnw' }) : null;
@@ -96,7 +86,7 @@ export class LiveScreen {
       h('div', { class: 'pane chs' }, this.catLine, h('div', { class: 'chbox' }, this.chs.el)), this.prev);
     this.status = h('div', { class: 'status' });
     this.barBtns = this.hd.buttons;
-    if (SK === 'C') this.buildC(); else if (SK === 'D') this.buildD();
+    if (SK === 'D') this.buildD();
     else this.el = h('div', { class: 'screen live' }, this.hd.el, this.panes, hints([['ok', tr('Guarda')], ['menu', tr('Preferito / opzioni')], ['back', tr('Indietro')]]), this.status);
     this.updPrev = debounce(() => this.renderPreview(), 180);
     this.pvEngine = null; this.pvTimer = null;
@@ -132,20 +122,6 @@ export class LiveScreen {
       this.chs.render();
     }
   }
-  // Aspetto C: anteprima a tutto schermo, menu a pillole in alto, programma in onda, striscia dei canali in basso
-  buildC() {
-    const pill = (t, fn, cur) => h('div', { class: 'cpill' + (cur ? ' cur' : ''), 'data-f': 1, onclick: fn }, h('span', { text: t }));
-    const rnd = (ic, t, fn) => h('div', { class: 'xround', 'data-f': 1, title: t, onclick: fn }, icon(ic));
-    const bar = [pill('Home', () => router.home()), pill(this.opts.sport ? tr('Sport in diretta') : tr('TV in diretta'), () => this.setZone('chs'), true), pill('Film', () => goSection('movie')), pill(tr('Serie TV'), () => goSection('series')),
-      rnd('search', tr('Cerca'), () => this.search()), rnd('clock', tr('Guida TV'), () => this.openGuide()), rnd('list', tr('Categorie'), () => this.setZone('cats')), rnd('cloud', tr('Sorgente'), () => this.switchSource())];
-    this.barBtns = bar; this.barFirst = bar[1];
-    const nav0 = h('div', { class: 'cnav' }, h('div', { class: 'cbrand', text: 'MAXENTA' }), bar[0], bar[1], bar[2], bar[3], h('div', { class: 'xfill' }), bar[4], bar[5], bar[6], bar[7]);
-    this.ci = { badge: h('span', { class: 'cbadge2', text: tr('IN ONDA') }), meta: h('span', { class: 'cmeta' }), title: h('div', { class: 'cptitle' }), bar: h('div', { class: 'xbar' }, h('div')) };
-    const info = h('div', { class: 'cinfo' }, h('div', { class: 'cil' }, this.ci.badge, this.ci.meta), this.ci.title, this.ci.bar);
-    const strip = h('div', { class: 'cstrip' }, h('div', { class: 'csh' }, this.catLine, h('span', { class: 'chint', text: tr('◀▶ canali · ▼ categorie · OK guarda') })), this.chs.el);
-    const cats = h('div', { class: 'pane cats' }, h('div', { class: 'cath', text: tr('Categorie') }), this.cats.el);
-    this.el = h('div', { class: 'screen live skin-c' }, h('div', { class: 'cbg' }, this.pvBox), h('div', { class: 'cshade' }), nav0, info, strip, cats, this.status);
-  }
   // Aspetto D: titolo e categorie a chip in alto, elenco a pannello a sinistra, anteprima grande e ORA/DOPO a destra
   buildD() {
     const b = (ic, t, fn) => h('div', { class: 'btn', 'data-f': 1, onclick: fn }, icon(ic), h('span', { text: t }));
@@ -160,16 +136,10 @@ export class LiveScreen {
       h('div', { class: 'dlbody' }, h('div', { class: 'dlist' }, this.catLine, h('div', { class: 'chbox' }, this.chs.el)), h('div', { class: 'drt' }, h('div', { class: 'dprev' }, this.pvBox), info)),
       hints([['ok', tr('Guarda')], ['menu', tr('Preferito / opzioni')], ['back', tr('Indietro')]]), this.status);
   }
-  // programma in onda / successivo del canale scelto (C e D)
+  // programma in onda / successivo del canale scelto (Pannelli)
   renderInfo(ch) {
     const nn = ch ? Epg.nowNext(ch) : null, now = nn && nn.now, next = nn && nn.next;
     const prog = p => Math.max(0, Math.min(100, (Date.now() - p[0]) / (p[1] - p[0]) * 100)) + '%';
-    if (this.ci) {
-      this.ci.badge.style.display = now ? '' : 'none';
-      this.ci.meta.textContent = ch ? [ch.num, ch.name, now ? fmtClock(now[0]) + ' – ' + fmtClock(now[1]) : ch.group].filter(Boolean).join(' · ') : '';
-      this.ci.title.textContent = now ? now[2] : ch ? ch.name : '';
-      this.ci.bar.style.display = now ? '' : 'none'; if (now) this.ci.bar.firstChild.style.width = prog(now);
-    }
     if (this.di) {
       this.di.nowL.textContent = tr('ORA') + (now ? ' · ' + fmtClock(now[0]) : '');
       this.di.nowT.textContent = now ? now[2] : ch ? ch.name + (ch.group ? ' · ' + ch.group : '') : '';
@@ -307,7 +277,7 @@ export class LiveScreen {
   onChannel(ch) {
     this.stopPreview();
     this.updPrev();
-    if (this.sk === 'C' || this.sk === 'D' || this.sk === 'E') { clearTimeout(this.epT); this.epT = setTimeout(() => this.fetchEpg(this.chs.current()), 450); }
+    if (this.sk === 'D') { clearTimeout(this.epT); this.epT = setTimeout(() => this.fetchEpg(this.chs.current()), 450); }
     const o = store.settings();
     if (o.previewVideo && ch && !document.body.classList.contains('lite')) {
       clearTimeout(this.pvTimer);
@@ -321,7 +291,7 @@ export class LiveScreen {
     setImg(this.pvLogo, ch.logo);
     this.pvT.textContent = ch.num + '  ' + ch.name;
     this.pvS.textContent = ch.group || '';
-    if (this.ci || this.di) this.renderInfo(ch);
+    if (this.di) this.renderInfo(ch);
   }
 
   startPreview(ch) {

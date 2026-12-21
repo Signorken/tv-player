@@ -9,6 +9,7 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   const key = async (k, n) => { for (let i = 0; i < (n || 1); i++) { await p.keyboard.press(k); await sleep(180); } };
   const wait = (fn, ms) => p.waitForFunction(fn, { timeout: ms || 12000, polling: 100 }).then(() => true).catch(() => false);
+  await p.evaluateOnNewDocument(() => { try { const k = 'tvapp.v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = d.settings || {}; if (!d.settings.layout) { d.settings.layout = 'A'; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) { } }); // queste prove partono dall'aspetto barra laterale (il predefinito fino alla 2.12)
   await p.goto('http://localhost:8787/app/'); await sleep(300);
   await p.evaluate(() => localStorage.clear()); await p.reload(); await sleep(300);
   // utente "ml": il provider ha le categorie "La Mia Lista" (film) e "★ My List" (serie)
@@ -111,6 +112,7 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
       addListener: async (ev, f) => { (L[ev] = L[ev] || []).push(f); return { remove() { } }; }
     } } };
   });
+  await ap.evaluateOnNewDocument(() => { try { const k = 'tvapp.v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = d.settings || {}; if (!d.settings.layout) { d.settings.layout = 'A'; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) { } }); // queste prove partono dall'aspetto barra laterale (il predefinito fino alla 2.12)
   await ap.goto('http://localhost:8787/app/'); await sleep(1500);
   const ak = async (k, n) => { for (let i = 0; i < (n || 1); i++) { await ap.keyboard.press(k); await sleep(180); } };
   const aw = (fn, ms) => ap.waitForFunction(fn, { timeout: ms || 12000, polling: 100 }).then(() => true).catch(() => false);
@@ -140,15 +142,16 @@ const res = []; const ok = (n, c, x) => { res.push(!!c); console.log((c ? 'PASS 
   // ---- 2.9: navigazione più precisa e liste più veloci tenendo premuto
   await p.evaluate(() => { window.__app.router.home(); });
   await sleep(500);
-  await p.evaluate(() => { const c = [...document.querySelectorAll('.home .listrow .ccard')]; window.__app.nav.focus(c[2]); });
+  // 2.13: righe a schede. Su da un riquadro porta alla sua scheda, Giù torna esattamente sullo stesso riquadro
+  await p.evaluate(() => { window.__app.router.current.showTab('list'); const c = [...document.querySelectorAll('.home .listrow .ccard')]; window.__app.nav.focus(c[2]); });
   const from = await p.evaluate(() => document.querySelector('.focused').textContent);
-  await key('ArrowDown'); await sleep(150); const below = await p.evaluate(() => document.querySelector('.focused').textContent);
-  await key('ArrowUp'); await sleep(150);
-  ok('Su dopo Giù torna esattamente all\'elemento di partenza', below !== from && await p.evaluate(f => document.querySelector('.focused').textContent === f, from), from + ' -> ' + below);
-  await p.evaluate(() => { const c = [...document.querySelectorAll('.home .favrow2 .ccard')]; window.__app.nav.focus(c[2]); });
-  const x0 = await p.evaluate(() => { const r = document.querySelector('.focused').getBoundingClientRect(); return r.left + r.width / 2; });
-  await key('ArrowUp'); await sleep(150);
-  ok('Su/Giù restano sulla stessa colonna anche fra righe con riquadri diversi', await p.evaluate(x => { const r = document.querySelector('.focused').getBoundingClientRect(); return x >= r.left - 20 && x <= r.right + 20; }, x0));
+  await key('ArrowUp'); await sleep(150); const above = await p.evaluate(() => document.querySelector('.focused').textContent);
+  await key('ArrowDown'); await sleep(150);
+  ok('Su dalla riga porta alla sua scheda, Giù torna esattamente all\'elemento di partenza', /La mia lista/.test(above) && await p.evaluate(f => document.querySelector('.focused').textContent === f, from), from + ' -> ' + above);
+  await key('ArrowUp'); await key('ArrowRight'); await sleep(150);
+  const tabNow = await p.evaluate(() => document.querySelector('.focused').textContent);
+  await key('ArrowDown'); await sleep(150);
+  ok('Destra sulle schede cambia riga, Giù entra nella riga mostrata', await p.evaluate(() => { const f = document.querySelector('.focused'); return !!f && f.parentNode.classList.contains('on') && f.parentNode.classList.contains('contbox'); }) && !/La mia lista/.test(tabNow), tabNow);
   await p.evaluate(() => window.__app.router.current.openLive()); await wait(() => window.__app.router.current.all, 15000); await sleep(400);
   const s0 = await p.evaluate(() => window.__app.router.current.chs.sel);
   // tasto tenuto premuto: come i telecomandi, un keydown iniziale e poi ripetizioni ogni 50 ms

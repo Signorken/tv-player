@@ -7,10 +7,7 @@ import { header, hints, img, setImg, remPx } from '../ui/chrome.js';
 import * as Modal from '../ui/modal.js';
 import { liveOpts, startEpg } from '../core/session.js';
 import { PlayerScreen } from './player.js';
-import { Rail, skin } from '../ui/shell.js';
-import { Engine } from '../ui/engine.js';
-import * as store from '../core/store.js';
-import { icon } from '../ui/icons.js';
+import { Rail } from '../ui/shell.js';
 import { tr } from '../core/i18n.js';
 
 const SPAN = 2 * 3600000, STEP = 30 * 60000;
@@ -28,43 +25,12 @@ export class GuideScreen {
     this.detail = h('div', { class: 'gdet' }, this.dT, this.dM, this.dP);
     this.ruler = h('div', { class: 'gruler' });
     this.grid = h('div', { class: 'ggrid' });
-    if (skin() === 'E') {
-      // Aspetto E: anteprima del canale e dettaglio del programma in alto, griglia sotto (senza intestazione)
-      this.railId = 'guide';
-      this.pv = h('video', { class: 'pvideo', muted: true, playsinline: true }); this.pvLogo = img('pvlogo');
-      const b = (ic, t, fn, p) => h('div', { class: 'btn' + (p ? ' primary' : ''), onclick: fn }, icon(ic), h('span', { text: t }));
-      this.favB = b('star', tr('Preferito'), () => this.toggleFav());
-      this.detail = h('div', { class: 'gdet gdete' }, h('div', { class: 'gpv' }, h('div', { class: 'pbox' }, this.pvLogo, this.pv)),
-        h('div', { class: 'gdtx' }, this.dM, this.dT, this.dP, h('div', { class: 'gbtns' }, b('play', tr(' Guarda').trim(), () => this.ok(), true), this.favB)));
-      this.el = h('div', { class: 'screen guide skin-e' }, this.detail, h('div', { class: 'ghead' }, h('div', { class: 'gcorner' }), this.ruler), this.grid,
-        hints([['ok', tr('Guarda')], ['red', tr('Preferito')], ['back', tr('Indietro')]]));
-    } else
     this.el = h('div', { class: 'screen guide' }, this.hd.el, this.detail, h('div', { class: 'ghead' }, h('div', { class: 'gcorner' }), this.ruler), this.grid,
       hints([['ok', tr('Guarda')], ['back', tr('Indietro')]]));
   }
-  onHide() { clearInterval(this.tick); this.stopPv(); }
-  destroy() { clearInterval(this.tick); this.stopPv(); if (this.pvE) { this.pvE.destroy(); this.pvE = null; } }
-  // anteprima (Aspetto E): logo subito, video dopo un attimo fermi sul canale se attivato nelle impostazioni
-  paintPv() {
-    if (!this.pvLogo) return;
-    const ch = this.chs[this.row]; if (!ch) return;
-    setImg(this.pvLogo, ch.logo);
-    if (this.favB) this.favB.lastChild.textContent = store.isFav(store.favKey(this.src.id, 'live', ch.id)) ? tr('Preferito ✓') : tr('Preferito');
-    if (this._pvCh === ch) return;
-    this._pvCh = ch; this.stopPv();
-    if (store.settings().previewVideo && !document.body.classList.contains('lite')) this.pvT = setTimeout(() => {
-      if (router.current !== this) return;
-      if (!this.pvE) { this.pvE = new Engine(this.pv); this.pvE.onPlaying = () => this.pv.classList.add('on'); }
-      this.pvE.load(this.src.urlFor(ch, 'live'), { live: true, muted: true });
-    }, 1400);
-  }
-  stopPv() { clearTimeout(this.pvT); if (this.pvE) this.pvE.stop(); if (this.pv) this.pv.classList.remove('on'); this._pvCh = null; }
-  toggleFav() {
-    const ch = this.chs[this.row]; if (!ch) return;
-    const on = store.toggleFav(store.favKey(this.src.id, 'live', ch.id), { kind: 'live', src: this.src.id, id: ch.id, name: ch.name, logo: ch.logo });
-    Modal.toast(on ? '★ ' + ch.name + tr(' aggiunto ai preferiti') : ch.name + tr(' rimosso dai preferiti'), 1800);
-    this.paintPv();
-  }
+  onHide() { clearInterval(this.tick); }
+  destroy() { clearInterval(this.tick); }
+
   onShow(first) {
     // ogni 30 s: linea dell'ora attuale e programma "in onda" aggiornati
     clearInterval(this.tick); this.tick = setInterval(() => { if (router.current === this) this.render(); }, 30000);
@@ -160,7 +126,6 @@ export class GuideScreen {
     this.dT.textContent = p ? p[2] : ch.name;
     this.dM.textContent = (ch.num ? ch.num + '  ' : '') + ch.name + (p ? '  ·  ' + fmtClock(p[0]) + '–' + fmtClock(p[1]) + (p[0] <= now && p[1] > now ? '  ·  ' + tr('in onda') : '') : '');
     this.dP.textContent = p && p[3] ? p[3] : '';
-    this.paintPv();
   }
   moveRow(d) {
     const n = Math.max(0, Math.min(this.chs.length - 1, this.row + d));
@@ -185,7 +150,6 @@ export class GuideScreen {
       if (!go) return;
     }
     if (this.onIndex) this.onIndex(this.row);
-    this.stopPv();
     router.push(new PlayerScreen(liveOpts(this.src, this.chs, this.row)));
   }
   onRailEnter() { }
@@ -203,7 +167,6 @@ export class GuideScreen {
       this.moveProg(-1); return true;
     }
     if (k === 'ok') { this.ok(); return true; }
-    if (k === 'red' && this.favB) { this.toggleFav(); return true; }
     if (k === 'back' && this.onIndex) this.onIndex(this.row);
     return false;
   }

@@ -24,6 +24,7 @@ function ok(name, cond, extra) { results.push([name, !!cond, extra || '']); cons
   const phone = async m => { const r = await room(); await fetch('http://localhost:8787/r/' + r + '/to-tv', { method: 'POST', body: JSON.stringify(m) }); await sleep(400); };
   const wait = async (fn, ms, arg) => { try { await page.waitForFunction(fn, { timeout: ms || 8000, polling: 200 }, arg); return true; } catch (e) { return false; } };
 
+  await page.evaluateOnNewDocument(() => { try { const k = 'tvapp.v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = d.settings || {}; if (!d.settings.layout) { d.settings.layout = 'A'; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) { } }); // queste prove partono dall'aspetto barra laterale (il predefinito fino alla 2.12)
   await page.goto('http://localhost:8787/app/', { waitUntil: 'load' });
   await sleep(600);
   await shot('01-home-vuota');
