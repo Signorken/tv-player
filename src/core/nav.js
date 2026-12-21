@@ -74,7 +74,8 @@ export function move(dir) {
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
   // da un elemento molto largo (campo di un modulo, barra) si parte dal suo lato sinistro, come si legge
   if (vert && memX == null) memX = c.width > window.innerWidth * 0.3 ? c.left + 40 : cx;
-  if (!vert && memY == null) memY = cy;
+  // da un elemento molto alto (riquadro grande dei Pannelli) si parte dalla sua parte alta
+  if (!vert && memY == null) memY = c.height > window.innerHeight * 0.3 ? c.top + Math.min(c.height / 4, 80) : cy;
   const cand = [];
   let minPrim = Infinity;
   for (let i = 0; i < list.length; i++) {
