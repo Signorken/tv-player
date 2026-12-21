@@ -56,6 +56,8 @@ function setTheme(t) {
   if (!list.some(x => x[0] === s.wallpaper)) s.wallpaper = list[0][0];
   store.save(); applyUi();
 }
+function setThemeQuiet(t) { const s = store.settings(); s.theme = t; const list = t === 'light' ? WALLPAPERS_LIGHT : WALLPAPERS; if (!list.some(x => x[0] === s.wallpaper)) s.wallpaper = list[0][0]; }
+const LAYOUTS = [['A', tr('Aspetto A: barra laterale (consigliato)')], ['B', tr('Aspetto B: pulsanti in alto')], ['C', tr('Aspetto C: Cinema (titolo in primo piano, menu in alto)')], ['D', tr('Aspetto D: Pannelli (sezioni a riquadri, chiaro)')], ['E', tr('Aspetto E: Guida (TV in diretta al centro)')]];
 // scelta dello sfondo con le miniature
 function pickWallpaper(done) {
   const cur = store.settings().wallpaper;
@@ -263,7 +265,15 @@ export class SettingsScreen {
           act: async () => { const r = await Modal.menu(tr('Lingua'), [{ label: tr('Automatica (come il dispositivo)'), value: 'auto' }, { label: tr('Italiano'), value: 'it' }, { label: tr('English'), value: 'en' }]);
             if (r == null) return; const v = r === 'auto' ? '' : r; if (v === (S().lang || '')) return;
             S().lang = v; store.save(true); Modal.toast(tr('Lingua: riavvio…'), 1200); setTimeout(() => location.reload(), 500); } },
-        choice(tr('Disposizione'), 'layout', [['A', tr('Aspetto A: barra laterale (consigliato)')], ['B', tr('Aspetto B: pulsanti in alto')], ['C', tr('Aspetto C: Cinema (titolo in primo piano, menu in alto)')], ['D', tr('Aspetto D: Pannelli (sezioni a riquadri)')], ['E', tr('Aspetto E: Guida (TV in diretta al centro)')]], null, applyUi),
+        // cambiare aspetto ricostruisce tutte le schermate: si riavvia l'app (come per la lingua). D nasce chiaro, C ed E scuri
+        { label: tr('Disposizione'), value: () => (LAYOUTS.find(o => o[0] === (S().layout || 'A')) || LAYOUTS[0])[1], act: async () => {
+          const r = await Modal.menu(tr('Disposizione'), LAYOUTS.map(o => ({ label: o[1], value: o[0] })));
+          if (!r || r === (S().layout || 'A')) return;
+          const was = S().layout || 'A'; S().layout = r;
+          // fra A e B basta ridisegnare; C, D ed E hanno schermate proprie: riavvio
+          if ((r === 'A' || r === 'B') && (was === 'A' || was === 'B')) { store.save(); applyUi(); self.sync(); const c = router.current; if (c && c.refresh) c.refresh(); return; }
+          if (r === 'D') setThemeQuiet('light'); else if (r === 'C' || r === 'E') setThemeQuiet('dark');
+          store.save(true); Modal.toast(tr('Aspetto: riavvio…'), 1200); setTimeout(() => location.reload(), 500); } },
         choice(tr('Orologio'), 'clock', [['24', tr('24 ore (21:45)')], ['12', tr('12 ore (9:45 PM)')]], null, applyUi),
         choice(tr('Schermata all\'avvio'), 'startScreen', [['home', 'Home'], ['live', tr('TV in diretta')], ['movie', tr('On Demand: Film')], ['series', tr('On Demand: Serie TV')], ['sport', tr('On Demand: Sport')], ['favs', tr('Preferiti')], ['last', tr('Ultimo canale visto')]]),
         { label: tr('Tema'), value: () => store.settings().theme === 'light' ? tr('Chiaro') : tr('Scuro (predefinito)'), act: async () => { const v = await Modal.menu(tr('Tema'), [{ label: tr('Scuro (predefinito)'), value: 'dark' }, { label: tr('Chiaro'), value: 'light' }]); if (v) { setTheme(v); self.sync(); } } },

@@ -21,9 +21,27 @@ Rail.mini = () => Mini.player && Mini.player.cur ? Mini.player.cur.title : '';
 Rail.onRoute = () => { if (Mini.focused) { Mini.focused = false; if (Mini.player) Mini.player.el.classList.remove('mfocus'); } };
 Rail.miniMenu = () => { if (Mini.player) Mini.menu(); };
 Rail.expandMini = () => { if (Mini.player) { Mini.unfocus(); Mini.player.expand(); } };
+// la schermata attuale può offrire un riquadro dove "agganciare" la finestrella (Home di Aspetto E): dockTarget() -> elemento
+Rail.redock = () => { const c = router.current; Mini.dockTo(Mini.player && c && c.dockTarget ? c.dockTarget() : null); };
 export const Mini = { player: null, focused: false, _prev: null,
+  dockTo(el) {
+    const p = this.player; if (!p) return;
+    const st = p.el.style;
+    if (!el || !el.offsetParent) {
+      if (!p._dock) return;
+      p._dock = null; clearInterval(p._dockT); p.el.classList.remove('docked');
+      st.left = st.top = st.width = st.height = st.right = st.bottom = '';
+      p._nsync(); return;
+    }
+    const r = el.getBoundingClientRect();
+    p._dock = el; p.el.classList.add('docked');
+    st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = r.width + 'px'; st.height = r.height + 'px'; st.right = st.bottom = 'auto';
+    p.dockInfo();
+    clearInterval(p._dockT); p._dockT = setInterval(() => { if (p._dock) p.dockInfo(); }, 30000);
+    p._nsync();
+  },
   close() {
-    const p = this.player; this.unfocus(); this.player = null; if (p) { p.destroy(); if (p.el.parentNode) p.el.parentNode.removeChild(p.el); } Rail.sync();
+    const p = this.player; this.unfocus(); this.player = null; if (p) { clearInterval(p._dockT); p.destroy(); if (p.el.parentNode) p.el.parentNode.removeChild(p.el); } Rail.sync();
     // la Home mostra la tessera "In riproduzione": aggiornala e rimetti il cursore su un elemento visibile
     const c = router.current; if (c && c.renderNow) { const f = nav.getFocus(); c.renderNow(); if (!f || !document.body.contains(f) || !f.offsetParent) nav.focus(c.firstFocus()); }
   },
@@ -195,11 +213,13 @@ export class PlayerScreen {
     this.mini = true; Mini.player = this; Rail.sync();
     this.el.classList.add('mini'); this.miniUi.firstChild.textContent = this.cur ? this.cur.title : '';
     this.hideInfo(); this.msg.classList.remove('show'); this.seekBox.classList.remove('show');
+    if (Rail.redock) Rail.redock();
     this._nsync();
     return true;
   }
   expand() {
     if (!this.mini) return;
+    Mini.dockTo(null);
     this.mini = false; Mini.player = null; Mini.focused = false;
     this.el.classList.remove('mini', 'mfocus');
     router.push(this);
@@ -207,6 +227,19 @@ export class PlayerScreen {
     this._nsync();
   }
   _nsync() { const v = this.video; if (v.isNative) requestAnimationFrame(() => v.sync(true)); }
+  // finestrella grande agganciata nella Home: canale, programma in onda e avanzamento
+  dockInfo() {
+    const r = this.cur; if (!r) return;
+    if (!this.dockEl) { this.dockEl = h('div', { class: 'docki' }); this.miniUi.appendChild(this.dockEl); }
+    const nn = this.live && r.ch ? Epg.nowNext(r.ch) : null, now = nn && nn.now;
+    this.dockEl.innerHTML = '';
+    this.dockEl.appendChild(h('div', { class: 'dk1', text: (r.num ? r.num + ' · ' : '') + (now ? r.title + ' · ' : '') + tr('OK per schermo intero') }));
+    this.dockEl.appendChild(h('div', { class: 'dk2', text: now ? now[2] : (r.title || '') }));
+    let f = -1;
+    if (now) f = (Date.now() - now[0]) / (now[1] - now[0]);
+    else if (!this.live && this.video.duration > 0) f = this.video.currentTime / this.video.duration;
+    if (f >= 0) this.dockEl.appendChild(h('div', { class: 'dk3' }, h('div', { style: 'width:' + Math.max(0, Math.min(100, f * 100)) + '%' })));
+  }
   onHide() { }
   destroy() {
     this._hideNext();
