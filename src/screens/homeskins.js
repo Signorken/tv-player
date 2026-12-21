@@ -8,7 +8,10 @@ import { icon } from '../ui/icons.js';
 import { img, setImg, hints } from '../ui/chrome.js';
 import { isReady } from '../core/session.js';
 import { createSource } from '../sources/index.js';
+import { router } from '../core/router.js';
+import { Rail } from '../ui/shell.js';
 import { tr } from '../core/i18n.js';
+import { Mini } from './player.js';
 
 const pct = r => { const p = r && store.getProgress(r.key); return p && p.dur ? Math.min(100, p.pos / p.dur * 100) : null; };
 const left = r => { const p = r && store.getProgress(r.key); return p && p.dur > p.pos ? Math.max(1, Math.round((p.dur - p.pos) / 60)) + tr(' min rimasti') : ''; };
@@ -39,6 +42,8 @@ function buildD(hm) {
   const tLive = tile('dlive', 'tv', tr('TV in diretta'), () => hm.openLive()), tMov = tile('', 'film', 'Film', () => hm.openVod('movie')),
     tSer = tile('', 'series', tr('Serie TV'), () => hm.openVod('series')), tFil = tile('', 'folder', tr('File di rete'), () => hm.openFiles());
   const heroT = h('div', { class: 'dhero', 'data-f': 1 });
+  let go = null;
+  heroT.onclick = () => { if (Mini.player) { Mini.unfocus(); Mini.player.expand(); } else if (go) go(); };
   const bento = h('div', { class: 'dbento' }, heroT, h('div', { class: 'dtiles' }, tLive, tMov, tSer, tFil));
   const panel = h('div', { class: 'dpanel drows' }, hm.rtabs, hm.rbox);
   const main = h('div', { class: 'dmain' }, hm.nowBox, hm.empty, bento, panel);
@@ -61,10 +66,14 @@ function buildD(hm) {
       const tx = h('div', { class: 'dhtx' }, h('div', { class: 'hg', text: d.label }), h('div', { class: 'hn', text: d.title }), d.sub ? h('div', { class: 'hs', text: d.sub }) : null);
       if (d.pct != null) tx.appendChild(h('div', { class: 'hbar2' }, h('div', { style: 'width:' + d.pct + '%' })));
       heroT.appendChild(tx);
-      heroT.onclick = d.go;
-      heroT._meta = d.r || null;
+      go = d.go; heroT._meta = d.r || null;
+      if (Mini.player && Mini.player._dock === heroT) heroT.classList.add('docked');
       subs(lv, 0);
     },
+    // con la finestrella aperta il riquadro grande la ospita: OK = schermo intero, OK lungo = Schermo intero / Chiudi
+    now() { if (router.current === hm && Rail.redock) Rail.redock(); },
+    nowFocus() { return heroT; },
+    dock() { return Mini.player ? heroT : null; },
     show() {
       clock();
       const lv = store.liveItems(1)[0];

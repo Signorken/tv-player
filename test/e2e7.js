@@ -195,6 +195,29 @@ const NAMES = { D: 'Pannelli', A: 'Barra laterale', B: 'Pulsanti in alto' };
     ok(N + ' — Impostazioni: tutte le voci di tutte le categorie raggiungibili con Giù', !sets.length, sets.join(' · '));
     await p.evaluate(() => window.__app.router.home()); await sleep(300);
   }
+
+  // ---- Pannelli: la finestrella entra nel riquadro grande al posto della barra "In riproduzione"
+  await p.setViewport({ width: 1920, height: 1080 });
+  await setup('D');
+  await p.evaluate(() => { const A = window.__app; A.router.current.playMeta(A.store.liveItems(1)[0]); });
+  await wait(() => { const c = window.__app.router.current; return c.isPlayer && c.video.currentTime > 0.3; }, 15000);
+  await key('back'); await sleep(900);
+  const dk = await p.evaluate(() => { const m = document.querySelector('.screen.player.mini').getBoundingClientRect(), t = document.querySelector('.home .dhero').getBoundingClientRect(); return { same: Math.abs(m.left - t.left) < 2 && Math.abs(m.top - t.top) < 2 && Math.abs(m.width - t.width) < 2 && Math.abs(m.height - t.height) < 2, now: getComputedStyle(document.querySelector('.home .nowbox')).display, foc: window.__app.nav.getFocus() === document.querySelector('.home .dhero'), info: document.querySelector('.docki').textContent }; });
+  ok('Pannelli: Indietro dal player = finestrella dentro il riquadro grande, niente barra "In riproduzione"', dk.same && dk.now === 'none' && dk.foc && /IN RIPRODUZIONE/.test(dk.info), JSON.stringify(dk));
+  const tiles = await p.evaluate(() => [...document.querySelectorAll('.home .dtile')].map(e => Math.round(e.getBoundingClientRect().top)).join(','));
+  await key('right'); ok('Pannelli: con la finestrella aperta si raggiungono le sezioni', /TV in diretta/.test(await foc()), await foc());
+  await key('left'); await key('menu'); await sleep(300);
+  ok('Pannelli: OK lungo sul riquadro = Schermo intero / Chiudi', await p.evaluate(() => /Chiudi la finestrella/.test((document.querySelector('.modal') || {}).textContent || '')));
+  await key('back'); await sleep(200);
+  await p.evaluate(() => window.__app.router.current.openVod('movie')); await sleep(1500);
+  ok('Pannelli: fuori dalla Home la finestrella torna piccola nell\'angolo', await p.evaluate(() => { const m = document.querySelector('.screen.player.mini'); return !m.classList.contains('docked') && m.getBoundingClientRect().width < 700; }));
+  await p.evaluate(() => window.__app.router.home()); await sleep(600);
+  ok('Pannelli: tornando alla Home rientra nel riquadro', await p.evaluate(() => document.querySelector('.screen.player.mini').classList.contains('docked')));
+  await key('ok'); await sleep(500);
+  ok('Pannelli: OK sul riquadro = schermo intero', await p.evaluate(() => window.__app.router.current.isPlayer && !window.__app.router.current.mini));
+  await key('back'); await sleep(800);
+  await p.evaluate(() => window.__app.Mini.close()); await sleep(500);
+  ok('Pannelli: chiusa la finestrella il riquadro torna com\'era', await p.evaluate(() => !document.querySelector('.home .dhero').classList.contains('docked') && !document.querySelector('.screen.player')));
   // copertine: la griglia On Demand cambia colonne
   const cols = {};
   for (const cs of ['M', 'L', 'XL']) {

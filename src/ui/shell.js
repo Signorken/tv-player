@@ -87,6 +87,7 @@ export const Rail = {
     document.body.classList.toggle('athome', !!(s && s.el && s.el.classList.contains('home')));
     // schermate disegnate dagli Aspetti C/D/E: niente orologio centrale (non c'è spazio nei loro titoli)
     document.body.classList.toggle('noclock', !!(s && s.el && /\bskin-|\bdetail\b/.test(s.el.className)));
+    if (this.redock) this.redock();
     if (!rail) return;
     const id = s && s.railId || 'home';
     items.forEach(e => e.classList.toggle('cur', e._id === id));

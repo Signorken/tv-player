@@ -165,6 +165,8 @@ export class HomeScreen {
     if (SKINS[skin()]) this.sk = SKINS[skin()](this);
     window.addEventListener('resize', () => { if (router.current === this) this.fitCards(); });
   }
+  // finestrella agganciata nel riquadro grande (Pannelli)
+  dockTarget() { return this.sk && this.sk.dock ? this.sk.dock() : null; }
   curRow() { const a = this.rowsDef.filter(r => r.has); return a.find(r => r.id === this.tab) || a[0] || null; }
   showTab(id) {
     if (id) this.tab = id;
@@ -224,7 +226,8 @@ export class HomeScreen {
     const cf = nav.getFocus();
     // appena comparsa la barra "In riproduzione" (si torna dal player in finestrella) il cursore va lì
     const had = this._hadNow; this._hadNow = !!Mini.player;
-    if (Mini.player && !had && this.nowBox.firstChild) { nav.focus(this.nowBox.firstChild); return true; }
+    const nf = this.sk && this.sk.nowFocus ? this.sk.nowFocus() : this.nowBox.firstChild;
+    if (Mini.player && !had && nf) { nav.focus(nf); return true; }
     if (first || !cf || !this.el.contains(cf) || !cf.offsetParent) {
       nav.focus(this.firstFocus());
     }
@@ -266,6 +269,8 @@ export class HomeScreen {
   }
   // video nella finestrella: tessera in cima alla Home per tornarci o chiuderlo
   renderNow() {
+    // Pannelli: la finestrella entra nel riquadro grande, la barra "In riproduzione" non serve
+    if (this.sk && this.sk.now) { this.nowBox.style.display = 'none'; this.sk.now(); return; }
     const m = Mini.player;
     this.nowBox.innerHTML = '';
     this.nowBox.style.display = m ? '' : 'none';
@@ -523,7 +528,7 @@ export class HomeScreen {
     if (a.a === 'back') { if (Mini.player) { Mini.close(); Modal.toast(tr('Riproduzione chiusa'), 1500); return true; } this.confirmExit(); return true; }
     if (a.a === 'green' || a.a === 'guide') { this.openLive(); return true; }
     if (a.a === 'yellow' || a.a === 'del') { const f = nav.getFocus(); if (a.a === 'yellow' || (f && this.cont.contains(f))) { this.clearRow(); return true; } }
-    if (a.a === 'menu') { const f = nav.getFocus(); if (f && f._meta) { this.cardMenu(f._meta); return true; } if (f && f._list) { this.listMenu(f._list); return true; } if (f && f._fav) { this.favMenu(f._fav); return true; } }
+    if (a.a === 'menu') { const f = nav.getFocus(); if (f && f.classList.contains('docked') && Mini.player) { Mini.menu(); return true; } if (f && f._meta) { this.cardMenu(f._meta); return true; } if (f && f._list) { this.listMenu(f._list); return true; } if (f && f._fav) { this.favMenu(f._fav); return true; } }
     return false;
   }
   clearLive() {

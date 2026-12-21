@@ -880,3 +880,15 @@ body.light.skD .skin-d .chrow .lg{background:#eadfee}
 body.light.skD .dil{color:#b0106a}
 body.light.skD .dinfo .xbar{background:#eadfee}body.light.skD .dinfo .xbar div{background:#c2268f}
 body.light.skD .dhero{background:rgba(58,33,71,.92)}
+
+/* ---------- finestrella agganciata nel riquadro grande dei Pannelli ---------- */
+.screen.player.mini.docked{border-radius:1.4rem;outline:none;box-shadow:none;animation:none!important}
+.screen.player.mini.docked .miniui{padding:1.4rem 1.8rem;background:linear-gradient(rgba(20,10,26,0),rgba(20,10,26,.88) 40%)}
+.screen.player.mini.docked .mini-t,.screen.player.mini.docked .mini-h,.screen.player.mini.docked .mbtns2,.screen.player.mini.docked .mini-x{display:none!important}
+.docki{display:none}.docked .docki{display:block}
+.dk1{font-size:.9rem;font-weight:700;letter-spacing:.1em;color:#ff8ac8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk2{font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;font-size:2rem;font-weight:700;color:#fff;margin:.35rem 0 .6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dks{font-size:1.05rem;color:#eadbee;margin:-.3rem 0 .6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk3{height:.4rem;background:rgba(255,255,255,.25);border-radius:.2rem;overflow:hidden}.dk3 div{height:100%;background:#ff4fb8}
+.dhero.docked{background:#000}.dhero.docked>*{visibility:hidden}
+.dhero.docked.focused{transform:none}
